@@ -1,0 +1,726 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Bg}{B_\gamma}
+\newcommand{\Hilb}{\mathcal{H}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\e}{\mathrm{e}}
+\DeclareMathOperator{\supp}{supp}
+
+\title{\textbf{Unconditional Banach-Space Computer-Assisted Proofs, Spectral Obstructions, and Branch Termination for Self-Similar Viscous gCLM Singularities}}
+
+\author{Muhammed Mira\c{c} \"Ozer\\[4pt]
+\small Department of Aircraft Maintenance and Repair, Faculty of Applied Sciences,\\
+\small \.{I}stanbul Ayd{\i}n University, Istanbul 34295, Turkey\\
+\small \texttt{mmiracozer@aydin.edu.tr}}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace*{-1.5em}
+
+\begin{abstract}
+\footnotesize
+We establish unconditional, zero-sampling, infinite-dimensional computer-assisted existence and local uniqueness proofs for smooth odd self-similar blowup profiles of the one-dimensional viscous generalized Constantin--Lax--Majda (gCLM) equation
+\[
+\omega_t + a u \omega_x = u_x \omega + \omega_{xx}, \qquad u_x = \mathcal{H}\omega,
+\]
+across seven advection weights $a \in \{0.15, 0.18, 0.20, 0.22, 0.25, 0.28, 0.30\}$. First, we prove quantitatively why direct computer-assisted verification in rational-trigonometric sequence spaces $\ell^1_\nu$ fails: the odd Fourier-sine coefficients decay only algebraically as $k^3 |b_k| \to 1.161446$ (excluding $\ell^1_\nu$ for every $\nu > 1$), while diagonal preconditioning of the mapped Laplacian yields $\|I - D^{-1}(-\partial_{xx})\|_{\ell^1} = 1.678864 \ge 5/3 > 1$. To overcome this obstruction, we reformulate the steady self-similar equation in Laplace--Fourier frequency space on the exponentially weighted Banach algebra $B_\gamma = L^1((0,\infty), \mathrm{e}^{\gamma\xi}\,\mathrm{d}\xi)$, isolate the exact logarithmic origin singularity via the analytic core decomposition $\bar{\psi}(\xi) = \bar{c}\,\mathbf{1}_{[0,R_c]}(\xi)\mathrm{e}^{\xi^2}(E_1(\xi^2)-E_1(R_c^2)) + \psi_{\mathrm{reg}}(\xi)$, and evaluate all Radii-Polynomial bounds $(Y_0, Z_0, Z_1, Z_2)$ in 64-digit midpoint-radius interval arithmetic (\texttt{Arb}). We also pinpoint the viscous branch termination threshold at $a_c^{\mathrm{visc}} = 0.386490 \pm 5.5 \times 10^{-6}$, demonstrating that termination occurs not via a saddle-node fold or amplitude collapse, but via a smooth normalized-gauge crossing $\hat{\nu}(a) \to 0^+$ at the inviscid $\gamma(a_c^{\mathrm{visc}}) = 1/2$ self-similar solution accompanied by spatial-scale divergence $\ell_{\mathrm{scale}} = \hat{\nu}^{-1/2} \to \infty$ and $|\Omega_{\mathrm{inv}}(X)| \sim X^{-2.000}$. Finally, we verify the inviscid benchmark to $6.77 \times 10^{-15}$, continue stable hypodissipative branches ($M_{\mathrm{phys}} = 0$) up to $\alpha = 2.8678$ at $a = 0.30$, confirm the physical blowup law with a second-order IMEX ARS(2,2,2) solver ($1.41 \times 10^{-7}$ relative error at $a=0.25$, $2.89 \times 10^{-7}$ at $a=0.30$), and provide a standalone referee verification script.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Generalized Constantin--Lax--Majda model; self-similar blowup; computer-assisted proof; Radii-Polynomial theorem; interval arithmetic; fractional dissipation; branch termination.
+
+\medskip
+\noindent\textbf{MSC 2020:} 35Q35, 35B44, 65G20, 65N35, 37M20.
+
+\vspace{-0.4em}
+\setcounter{tocdepth}{1}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+
+\newpage
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Understanding whether smooth solutions of incompressible hydrodynamic equations develop finite-time singularities remains one of the central open problems in nonlinear analysis, originating with Leray's foundational study of the three-dimensional Navier--Stokes equations~\cite{Leray1934}. In three dimensions, compelling numerical evidence and rigorous asymptotic mechanisms have established the pivotal role of self-similar vortex stretching near boundaries and for low-regularity initial data~\cite{LuoHou2014,Elgindi2021,ChenHou2021CMP,ChenHou2022PartI,ChenHou2023PartII}. Because the competing effects of nonlocal stretching, nonlinear advection, and diffusive regularization already appear in a transparent scalar setting in one dimension, the generalized Constantin--Lax--Majda (gCLM) hierarchy has become a premier testing ground for both blowup theory and computer-assisted proofs (CAPs).
+
+Introducing the classical model for vortex stretching with $a = 0$, Constantin, Lax, and Majda~\cite{ConstantinLaxMajda1985} obtained an explicit finite-time singularity via the Hilbert transform $\Hilb$. De~Gregorio~\cite{DeGregorio1990} restored advection with weight $a = 1$ to model the competition between transport and stretching, and Okamoto, Sakajo, and Wunsch~\cite{OkamotoSakajoWunsch2008} embedded both models into the one-parameter family
+\begin{equation}\label{eq:gclm_phys}
+  \omega_t + a u \omega_x = u_x \omega - \nu (-\partial_{xx})^\alpha \omega,
+  \qquad u_x = \Hilb \omega, \qquad x \in \R,\; t \ge 0,
+\end{equation}
+where $a \in \R$ modulates the relative strength of advection, $\nu \ge 0$ is the dissipation coefficient, $\alpha > 0$ is the fractional dissipation exponent, and the Hilbert transform on $\R$ is defined by the principal-value integral
+\[
+  (\Hilb f)(x) = \frac{1}{\pi}\,\mathrm{p.v.}\int_{\R} \frac{f(y)}{x - y}\dd y.
+\]
+Here $(-\partial_{xx})^\alpha$ denotes the Fourier multiplier $|\xi|^{2\alpha}$~\cite{Kwasnicki2017}, which reduces to the classical Laplacian $-\partial_{xx}$ when $\alpha = 1$.
+
+In the inviscid case ($\nu = 0$), the dynamics of~\eqref{eq:gclm_phys} are now extensively characterized. Blowup occurs for $a < 0$~\cite{CastroCordoba2010}, for $a = 1$ (De~Gregorio) with suitable regularity~\cite{ChenHouHuang2021}, and across smooth self-similar families up to a critical threshold $a_c^{\mathrm{inv}} \approx 0.6890665337007457$ identified by Lushnikov, Silantyev, and Siegel~\cite{LushnikovSilantyevSiegel2021} and analyzed rigorously by Chen, Hou, and Huang~\cite{ChenHouHuang2021} and Huang, Qin, Wang, and Wei~\cite{HuangQinWangWei2024}. In the presence of classical viscosity ($\nu = 1, \alpha = 1$), however, scaling invariance pins the self-similar exponent uniquely at $\gamma = 1/(2\alpha) = 1/2$. Substituting the odd self-similar blowup ansatz
+\begin{equation}\label{eq:ss_ansatz}
+  \omega(x,t) = \frac{1}{T^* - t}\,\Omega\!\left(\frac{x}{(T^* - t)^\gamma}\right),
+  \qquad
+  u(x,t) = (T^* - t)^{\gamma - 1}\,U\!\left(\frac{x}{(T^* - t)^\gamma}\right),
+\end{equation}
+with $\gamma = 1/2$ and $T^* = 1$, transforms~\eqref{eq:gclm_phys} into the nonlocal steady profile equation
+\begin{equation}\label{eq:visc_gclm_ss}
+  \Omega + \frac{1}{2} X \Omega_X + a U \Omega_X - U_X \Omega - \Omega_{XX} = 0,
+  \qquad U_X = \Hilb \Omega, \qquad U(0) = 0,
+\end{equation}
+where $X \in \R$ is the similarity variable and we seek nontrivial odd solutions $\Omega(-X) = -\Omega(X)$ decaying at infinity.
+
+Because~\eqref{eq:visc_gclm_ss} is simultaneously nonlocal (through $\Hilb$ and $U$), nonlinear, and posed on the unbounded real line $\R$, rigorous existence proofs naturally fall within the framework of computer-assisted proofs based on the Banach fixed-point theorem and the Radii-Polynomial method~\cite{DayLessardMischaikow2007,ArioliKoch2010,vandenBergLessard2015,GomezSerrano2019,NakaoPlumWatanabe2019}, executed in rigorous midpoint-radius interval arithmetic via \texttt{Arb}~\cite{Johansson2017}. A tempting first strategy is to map $\R$ to $(-\pi,\pi)$ via the classical rational-trigonometric coordinate $X = L\tan(\theta/2)$~\cite{Boyd1987ExpMap,Boyd1989} and run a standard Wiener-algebra $\ell^1_\nu$ verification on the odd Fourier-sine coefficients $\{b_k\}_{k=1}^\infty$. As we prove in \Cref{sec:obstruction}, that natural approach encounters two simultaneous structural barriers: an algebraic $k^{-3}$ coefficient tail that excludes every geometric weight $\nu > 1$, and an $O(1)$ off-diagonal mismatch in the mapped Laplacian that destroys diagonal-preconditioner contraction.
+
+The present work resolves this obstruction and provides a complete, unified treatment of the viscous and hypodissipative self-similar gCLM problem:
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{Quantified sequence-space obstruction (\Cref{sec:obstruction}):} We demonstrate the exact algebraic equivalence of the rational-trigonometric system with a collocated Hilbert-transform reference solver and prove that the raw Fourier-sine basis fails $\ell^1_\nu$ contraction due to $k^3 |b_k| \to 1.161446$ and $\|I - D^{-1}(-\partial_{xx})\|_{\ell^1} = 1.678864 \ge 5/3 > 1$.
+  \item \textbf{Analytic Laplace--Fourier $B_\gamma$ formulation (\Cref{sec:banach_cap}):} Passing to frequency space $\psi(\xi) = \widehat{\Omega}(\xi)/\xi$ removes all unbounded differential operators via an explicit Gaussian integrating factor and turns~\eqref{eq:visc_gclm_ss} into a compactly structured quadratic fixed-point equation on $B_\gamma = L^1((0,\infty), \e^{\gamma\xi}\dd\xi)$. Splitting off the exact logarithmic origin singularity through $E_1(\xi^2)$ yields a smooth residual and fully analytic, zero-sampling upper bounds $(Y_0, Z_0, Z_1, Z_2)$ evaluated at 64-digit precision in \texttt{flint.arb}.
+  \item \textbf{Expanded unconditional existence band (\Cref{sec:arb_results}):} We rigorously certify seven distinct advection weights across $a \in [0.15, 0.30]$, track the resolution and domain-scale convergence ladder up to $N = 384$ at $a = 0.30$, and document the exact conditioning and tail trade-offs that currently leave $a \ge 0.32$ uncertified.
+  \item \textbf{Branch termination mechanism and dynamical validation (\Cref{sec:termination_imex}):} Using multi-grid pseudo-arclength continuation~\cite{DoedelKellerKernevez1991} and complex-step Jacobians~\cite{SquireTrapp1998,MartinsSturdzaAlonso2003}, we pinpoint the viscous termination threshold $a_c^{\mathrm{visc}} = 0.386490 \pm 5.5\times 10^{-6}$ and establish its scale-diverging inviscid-limit mechanism. We further validate the inviscid limit against~\cite{LushnikovSilantyevSiegel2021}, continue linearly stable hypodissipative branches ($\alpha \ne 1$) with zero unstable non-symmetry modes ($M_{\mathrm{phys}} = 0$), and verify the exact self-similar blowup law in physical space via an L-stable IMEX ARS(2,2,2) integrator~\cite{AscherRuuthSpiteri1997}.
+\end{enumerate}
+
+Our main rigorous theorem is summarized as follows.
+
+\begin{theorem}[Main Existence and Local Uniqueness Theorem]\label{thm:main}
+For each advection parameter
+\[
+  a \in \{0.15,\, 0.18,\, 0.20,\, 0.22,\, 0.25,\, 0.28,\, 0.30\},
+\]
+there exist an explicit decay rate $\gamma > 0$, a support radius $R_0 > 0$, a frequency cutoff $\Xi_{\max} > R_0$, a piecewise-analytic approximate profile $\bar{\psi} = \bar{c}\,\phi_0 + \psi_{\mathrm{reg}}$ supported on $[0, R_0]$, and certified radii $0 < r_- < r_+$ (listed in \Cref{tab:a_band}) such that the Laplace--Fourier formulation $F(\psi) = 0$ of the viscous self-similar gCLM equation~\eqref{eq:visc_gclm_ss} admits a true solution $\psi^* \in \Bg = L^1((0,\infty), \e^{\gamma\xi}\dd\xi)$ satisfying
+\[
+  \norm{\psi^* - \bar{\psi}}_{\Bg} \le r_-.
+\]
+Moreover, $\psi^*$ is the unique zero of $F$ inside the open ball $B_{\Bg}(\bar{\psi}, r_+) = \{\psi \in \Bg : \|\psi - \bar{\psi}\|_{\Bg} < r_+\}$. Every function $\psi \in \Bg$ yields a bounded, real-analytic, odd classical solution $\Omega^*(X) = \frac{2}{\pi}\int_0^\infty \xi\,\psi^*(\xi)\sin(\xi X)\dd\xi$ of~\eqref{eq:visc_gclm_ss} with finite derivatives of all orders, since $\xi^m \e^{-\gamma\xi} \in L^\infty((0,\infty))$ for every $m \in \N_0$.
+\end{theorem}
+
+The proof of \Cref{thm:main} is established in \Cref{sec:banach_cap} (\Cref{thm:radii_poly}) and verified unconditionally in 64-digit \texttt{Arb} arithmetic in \Cref{sec:arb_results}. Notice that the proof is \emph{zero-sampling}: no point-evaluation grids or empirical Lipschitz estimates are used in any of the bounds $Y_0, Z_0, Z_1, Z_2$. All certified profiles can be independently re-verified via the standalone script described in \Cref{sec:reproducibility}.
+
+\paragraph{Organization of the paper.}
+\Cref{sec:obstruction} introduces the rational-trigonometric discretization of~\eqref{eq:visc_gclm_ss} and proves the sequence-space obstruction (\Cref{prop:l1_obstruction}). \Cref{sec:banach_cap} develops the Laplace--Fourier $\Bg$ operator, the logarithmic core splitting, and the analytic bounds for $Y_0$, $Z_0$, $Z_1$, and $Z_2$ (\Cref{lem:Y0,lem:Z0,lem:Z1,lem:Z2,thm:radii_poly}). \Cref{sec:arb_results} presents the 64-digit \texttt{Arb} convergence ladder at $a = 0.30$ and the full certified band across $a \in [0.15, 0.36]$, including an honest diagnostic of the uncertified points $a \ge 0.32$. \Cref{sec:termination_imex} resolves the branch termination threshold $a_c^{\mathrm{visc}}$, the inviscid benchmark, the hypodissipative $\alpha$-branches, and the physical-space IMEX ARS(2,2,2) blowup verification. \Cref{sec:reproducibility} documents the referee verification artifact, open problems, and conclusions.
+
+% ===========================================================================
+\section{Governing Equations and Raw \texorpdfstring{$\ell^1_\nu$}{l1-nu} Sequence-Space Obstruction}\label{sec:obstruction}
+% ===========================================================================
+
+Consider an odd solution $\Omega(-X) = -\Omega(X)$ of the viscous self-similar gCLM equation~\eqref{eq:visc_gclm_ss}. By odd symmetry, $\Hilb\Omega = U_X$ is even and $U(X) = \int_0^X U_X(y)\dd y$ is odd with $U(0) = 0$. In standard spectral discretizations on the unbounded line $\R$~\cite{Boyd1987ExpMap,Boyd1989,Fornberg1996,Trefethen2000,Canuto2006}, one introduces a scaling parameter $L > 0$ and the algebraic map
+\begin{equation}\label{eq:rat_trig_map}
+  X = L\tan\!\left(\frac{\theta}{2}\right), \qquad \theta \in (-\pi, \pi),
+\end{equation}
+which maps the origin $X = 0$ to $\theta = 0$ and spatial infinity $X \to \pm\infty$ to $\theta \to \pm\pi$. An odd function vanishing at infinity admits the Fourier-sine expansion
+\begin{equation}\label{eq:fourier_sine_theta}
+  \Omega(\theta) = \sum_{k=1}^{\infty} b_k \sin(k\theta).
+\end{equation}
+Applying the classical Hilbert-transform identity for trigonometric polynomials on the mapped line, $\Hilb[\sin(k\theta)] = (-1)^k - \cos(k\theta)$, yields the exact closed-form velocity gradient and velocity profile:
+\begin{align}
+  U_X(\theta) &= \sum_{k=1}^{\infty} b_k \bigl((-1)^k - \cos(k\theta)\bigr), \label{eq:ux_theta} \\
+  U(\theta) &= C_\theta\,\theta + 2L \sum_{k=1}^{\infty} (-1)^{k-1} b_k \sum_{j=1}^{k-1} (-1)^{j-1}\,\frac{k-j}{j}\sin(j\theta), \label{eq:u_theta}
+\end{align}
+where the secular drift constant $C_\theta = -L \sum_{k=1}^\infty (-1)^{k-1} k b_k$ enforces $U_X(\pi) = 0$. The coordinate derivatives take the banded trigonometric form
+\begin{equation}\label{eq:derivs_theta}
+  \partial_X = \frac{1 + \cos\theta}{L}\,\partial_\theta,
+  \qquad X\partial_X = \sin\theta\,\partial_\theta,
+  \qquad \partial_{XX} = \frac{1}{L^2}(1 + \cos\theta)\,\partial_\theta\bigl((1 + \cos\theta)\,\partial_\theta\bigr).
+\end{equation}
+The collocation grid $\theta_j = \pi - 2\phi_j$ with $\phi_j = \frac{(j+1)\pi}{2(N+1)}$ ($j = 0, \dots, N-1$) links the Fourier-sine coefficients $b_k$ directly to the DST-I rational-Hilbert basis coefficients $c_k$ via $b_k = (-1)^{k-1} c_k$.
+
+At the benchmark parameter $a = 0.30$ with $N = 128$ and $L = 4.0$, we verify exact algebraic equivalence between the trigonometric formulation~\eqref{eq:fourier_sine_theta}--\eqref{eq:derivs_theta} and the reference DST-I collocation solver:
+\begin{gather*}
+  \|\Omega_{\mathrm{trig}} - \Omega_{\mathrm{ref}}\|_\infty = 6.66 \times 10^{-16}, \qquad
+  \|\partial_X\Omega_{\mathrm{trig}} - \partial_X\Omega_{\mathrm{ref}}\|_\infty = 6.66 \times 10^{-16}, \\
+  \|U_{X,\mathrm{trig}} - U_{X,\mathrm{ref}}\|_\infty = 8.88 \times 10^{-16}, \qquad
+  \|U_{\mathrm{trig}} - U_{\mathrm{ref}}\|_\infty = 7.55 \times 10^{-15},
+\end{gather*}
+with steady residuals $\|F_{\mathrm{ref}}\|_\infty = 3.44 \times 10^{-15}$ and $\|F_{\mathrm{trig}}\|_\infty = 4.05 \times 10^{-15}$.
+
+Despite this machine-precision agreement as a numerical discretization, the rational trigonometric basis is structurally ill-suited for a standard Radii-Polynomial proof in weighted Wiener sequence algebras $\ell^1_\nu$ ($\nu \ge 1$), defined by $\sum_{k=1}^\infty |b_k|\nu^k < \infty$~\cite{DayLessardMischaikow2007,vandenBergLessard2015}.
+
+\begin{proposition}[Sequence-Space Obstruction]\label{prop:l1_obstruction}
+Consider the rational-trigonometric representation~\eqref{eq:fourier_sine_theta}--\eqref{eq:derivs_theta} of the steady viscous gCLM solution at $a = 0.30$, $L = 4.0$ ($N = 128$).
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Algebraic tail exclusion:} As $X \to \infty$, the nonlocal Hilbert forcing produces an algebraic decay $\Omega(X) \sim c_1 X^{-3}$, which under $X = L\tan(\theta/2)$ induces a finite-regularity singularity at $\theta = \pi$ with asymptotic Fourier-sine decay
+  \[
+    k^3 |b_k| \longrightarrow 1.161446 \quad \text{as } k \text{ increases (median over } k \in [70, 110]).
+  \]
+  Consequently, $b \notin \ell^1_\nu$ for every exponential weight $\nu > 1$, ruling out analytic-strip Wiener algebras.
+  \item \emph{Failure of diagonal tail preconditioning:} Expanding $-\partial_{XX}$ from~\eqref{eq:derivs_theta} in the sine basis $\{\sin(k\theta)\}$ produces a pentadiagonal matrix whose entries satisfy, in the high-mode limit $k \to \infty$,
+  \[
+    \bigl(-\partial_{XX}\bigr)_{k,k} \sim \frac{3}{2}\frac{k^2}{L^2}, \qquad
+    \bigl(-\partial_{XX}\bigr)_{k\pm 1, k} \sim \frac{k^2}{L^2}, \qquad
+    \bigl(-\partial_{XX}\bigr)_{k\pm 2, k} \sim \frac{1}{4}\frac{k^2}{L^2}.
+  \]
+  Let $D = \operatorname{diag}(-\partial_{XX})$. The off-diagonal defect matrix $E = I - D^{-1}(-\partial_{XX})$ therefore has column $\ell^1$ norm approaching
+  \[
+    \lim_{k \to \infty} \sum_{j \ne k} \abs{E_{jk}}
+    = \frac{1 + 1 + \frac{1}{4} + \frac{1}{4}}{\frac{3}{2}} = \frac{5}{3} \approx 1.666667 > 1.
+  \]
+  Numerically over the interior modes $k \in [20, 100]$ at $N = 128$, we measure
+  \[
+    \norm{I - D^{-1}(-\partial_{XX})}_{\ell^1} = 1.678864 \ge \frac{5}{3} > 1.
+  \]
+  Hence a diagonal tail preconditioner cannot satisfy the mandatory contraction condition $Z_0 + Z_1 < 1$ in the unweighted $\ell^1$ sequence norm either.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) follows directly from the asymptotic expansion of $f(\theta) = \Omega(L\tan(\theta/2))$ near $\theta = \pi$. Because $1/\tan(\theta/2) = \frac{\pi-\theta}{2} + O((\pi-\theta)^3)$, an odd decay $\Omega(X) \sim c_1 X^{-3}$ produces a leading odd jump in the third derivative at $\theta = \pm\pi$ (equivalently, $\Omega(\theta) \sim c_1 L^{-3} (\frac{\pi-\theta}{2})^3$ near $\pi$), whose Fourier-sine coefficients decay exactly as $O(k^{-3})$~\cite{Boyd1989}. Since $\sum_{k=1}^\infty k^{-3}\nu^k = \infty$ for every $\nu > 1$, the true solution cannot lie in $\ell^1_\nu$ for any $\nu > 1$. The computed tail plateau $k^3|b_k| \to 1.161446$ is displayed in \Cref{fig:l1_split}(a).
+
+For Part~(2), writing $(1+\cos\theta)^2 = \frac{3}{2} + 2\cos\theta + \frac{1}{2}\cos(2\theta)$ in~\eqref{eq:derivs_theta} and differentiating $\sin(k\theta)$ gives
+\[
+  -\partial_{XX}\sin(k\theta)
+  = \frac{1}{L^2}\Bigl[(1+\cos\theta)^2 k^2 \sin(k\theta) + (1+\cos\theta)\sin\theta\,k\cos(k\theta)\Bigr].
+\]
+Applying product-to-sum identities, the leading $O(k^2)$ part contributes $\frac{3}{2}k^2/L^2$ on the diagonal, $k^2/L^2$ on the first sub/super-diagonals, and $\frac{1}{4}k^2/L^2$ on the second sub/super-diagonals, while the $O(k)$ transport term vanishes relative to $O(k^2)$ as $k \to \infty$. Dividing by the diagonal entry yields absolute off-diagonal column sums converging to $(2 \cdot 1 + 2 \cdot \frac{1}{4})/\frac{3}{2} = 5/3$. The computed finite-section value $1.678864$ is shown in \Cref{fig:l1_split}(b).
+\end{proof}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig01_l1_obstruction_and_core_split.pdf}
+  \caption{Contrast between the raw rational-trigonometric discretization and the Laplace--Fourier frequency-space formulation at $a = 0.30$. \textbf{(a)} High-mode Fourier-sine coefficients $|b_k|$ ($N = 128, L = 4.0$) exhibit the algebraic $k^3 |b_k| \to 1.161446$ tail, excluding $\ell^1_\nu$ for all $\nu > 1$. \textbf{(b)} Off-diagonal column norm of $I - D^{-1}(-\partial_{xx})$ in $\ell^1$, confirming $\|I - D^{-1}(-\partial_{xx})\|_{\ell^1} = 1.678864 \ge 5/3 > 1$. \textbf{(c)} Analytic logarithmic core decomposition $\bar{\psi}(\xi) = \bar{c}\,\phi_0(\xi) + \psi_{\mathrm{reg}}(\xi)$ in the weighted Banach space $\Bg$ ($\gamma = 1.80, R_0 = 7.5, R_c = 0.25$), showing exact removal of the $\ln\xi$ origin singularity ($\bar{c} = -29.2020$, residual $4.97 \times 10^{-14}$) and clean exponential decay.}
+  \label{fig:l1_split}
+\end{figure}
+
+\begin{remark}
+While one might attempt to replace the diagonal preconditioner $D$ by a banded inverse of $-\partial_{XX}$ in $\ell^1_s$, the algebraic decay of $b_k$ and the nonlocal double sum in $U(\theta)$~\eqref{eq:u_theta} still couple all frequencies tightly. Passing to the Laplace--Fourier representation on $\R_+$ simultaneously diagonalizes $-\partial_{XX}$, replaces $X\partial_X$ by a first-order transport operator that can be inverted in closed form via an integrating factor, and converts the algebraic $X^{-3}$ physical tail into a simple, explicitly removable logarithmic singularity at $\xi = 0$.
+\end{remark}
+
+% ===========================================================================
+\section{Laplace--Fourier \texorpdfstring{$\Bg$}{B-gamma} Framework and Analytic Radii-Polynomial Bounds}\label{sec:banach_cap}
+% ===========================================================================
+
+In this section we derive the exact frequency-space fixed-point formulation, the analytic logarithmic core splitting, and the zero-sampling Radii-Polynomial bounds used in our 64-digit \texttt{Arb} verifier.
+
+\subsection{Weighted Banach Algebra and Integral Fixed-Point Formulation}
+
+For an odd function $\Omega \in L^1_{\mathrm{loc}}(\R)$, introduce the Fourier-sine transform on $\xi > 0$,
+\[
+  \widehat{\Omega}_s(\xi) = \int_0^\infty \Omega(X)\sin(\xi X)\dd X,
+  \qquad
+  \Omega(X) = \frac{2}{\pi}\int_0^\infty \widehat{\Omega}_s(\xi)\sin(\xi X)\dd\xi.
+\]
+Under this transform, $\widehat{(-\Omega_{XX})}_s(\xi) = \xi^2 \widehat{\Omega}_s(\xi)$, $\widehat{(X\Omega_X)}_s(\xi) = -\partial_\xi(\xi\widehat{\Omega}_s(\xi))$, and the Hilbert transform satisfies $\widehat{U_X}_c(\xi) = \widehat{\Omega}_s(\xi)$ (cosine transform), which renders the quadratic nonlinearity $a U \Omega_X - U_X \Omega$ a pure integral convolution over $\R_+$. Setting the rescaled unknown
+\begin{equation}\label{eq:psi_def}
+  \psi(\xi) := \frac{\widehat{\Omega}_s(\xi)}{\xi}, \qquad \xi \in (0, \infty),
+\end{equation}
+cancels the factor of $\xi$ in the transport term and transforms the linear part of~\eqref{eq:visc_gclm_ss} into the first-order ODE
+\[
+  -\frac{1}{2}\xi\psi'(\xi) + \xi^2\psi(\xi) = -B(\psi,\psi)(\xi),
+\]
+where the symmetrized bilinear convolution operator $B(u,v)$ acts on measurable functions $u, v : (0,\infty) \to \R$ as
+\begin{equation}\label{eq:B_bilinear}
+  B(u,v)(t) = \frac{1}{\pi t}\int_0^t \bigl(s(t-s) - a(t-s)^2\bigr)\,u(s)v(t-s)\dd s
+              + \frac{a}{\pi}\int_0^\infty (t + 2s)\,u(s)v(t+s)\dd s,
+\end{equation}
+(written in symmetrized form $B_{\mathrm{sym}}(u,v) = \frac{1}{2}(B(u,v)+B(v,u))$ when differentiating). Notice that at the origin $t \to 0^+$, the first integral in~\eqref{eq:B_bilinear} vanishes as $O(t)$ while the second integral converges to the finite nonzero constant
+\begin{equation}\label{eq:g0_def}
+  g_0(\psi) := B(\psi,\psi)(0^+) = \frac{2a}{\pi}\int_0^\infty s\,\psi(s)^2\dd s.
+\end{equation}
+Dividing by $-\frac{1}{2}\xi$, multiplying by the Gaussian integrating factor $\e^{-\xi^2}$, and integrating from $\xi$ to $\infty$ eliminates all derivatives and produces the exact fixed-point integral equation
+\begin{equation}\label{eq:fixed_point}
+  F(\psi)(\xi) := \psi(\xi) + G(\psi,\psi)(\xi) = 0,
+  \qquad
+  G(u,v)(\xi) := \bigl(\mathcal{L}\,B(u,v)\bigr)(\xi)
+                = \int_\xi^\infty \frac{2\,\e^{\xi^2 - t^2}}{t}\,B(u,v)(t)\dd t.
+\end{equation}
+We analyze~\eqref{eq:fixed_point} on the exponentially weighted Lebesgue space
+\begin{equation}\label{eq:Bgamma_space}
+  \Bg := L^1\bigl((0,\infty),\, \e^{\gamma\xi}\dd\xi\bigr),
+  \qquad \norm{u}_{\Bg} := \int_0^\infty \e^{\gamma\xi}\abs{u(\xi)}\dd\xi,
+\end{equation}
+with tunable exponential weight $\gamma > 0$. Because $\xi^m \e^{-\gamma\xi}$ is bounded on $(0,\infty)$ for every $m \ge 0$, membership $\psi^* \in \Bg$ immediately guarantees that the physical vorticity
+\[
+  \Omega^*(X) = \frac{2}{\pi}\int_0^\infty \xi\,\psi^*(\xi)\sin(\xi X)\dd\xi
+\]
+is real-analytic on $\R$ with all derivatives bounded uniformly in $X$, and that the origin slope equals $(\Omega^*)'(0) = \frac{2}{\pi}\int_0^\infty \xi^2 \psi^*(\xi)\dd\xi$.
+
+\subsection{Analytic Logarithmic Core Splitting}
+
+Because $B(\psi,\psi)(0^+) = g_0(\psi) \ne 0$, the integral operator~\eqref{eq:fixed_point} forces every nontrivial solution $\psi^*$ to possess a logarithmic singularity at the origin:
+\[
+  \psi^*(\xi) \sim -g_0(\psi^*)\int_\xi^\infty \frac{2\,\e^{\xi^2 - t^2}}{t}\dd t
+  = -g_0(\psi^*)\,\e^{\xi^2} E_1(\xi^2)
+  \sim 2 g_0(\psi^*)\ln\xi \qquad (\xi \to 0^+),
+\]
+where $E_1(z) = \int_z^\infty s^{-1}\e^{-s}\dd s$ is the exponential integral. Notably, $\phi_0 \in \Bg$ for every $\gamma > 0$ because $\ln\xi$ is locally integrable at $0$. To compute a high-accuracy approximate solution $\bar{\psi}$ whose residual defect $Y_0 = \|A F(\bar{\psi})\|_{\Bg}$ is small without polluting polynomial bases near $\xi = 0$, we fix a cutoff radius $R_c = 0.25$ and define the compactly supported logarithmic core function
+\begin{equation}\label{eq:phi0_def}
+  \phi_0(\xi) := \mathbf{1}_{[0, R_c]}(\xi)\,\e^{\xi^2}\bigl(E_1(\xi^2) - E_1(R_c^2)\bigr).
+\end{equation}
+By construction, $\phi_0$ is continuous across $\xi = R_c$ (vanishing there), satisfies $-\frac{1}{2}\xi\phi_0'(\xi) + \xi^2\phi_0(\xi) = \mathbf{1}_{[0,R_c]}(\xi)$, and captures the exact leading singularity of $\mathcal{L}[g_0\mathbf{1}_{[0,R_c]}]$. We then construct the approximate solution supported on $[0, R_0]$ as
+\begin{equation}\label{eq:psi_bar_split}
+  \bar{\psi}(\xi) = \bar{c}\,\phi_0(\xi) + \psi_{\mathrm{reg}}(\xi), \qquad \xi \in (0, R_0],
+  \qquad \bar{\psi}(\xi) = 0 \quad (\xi > R_0),
+\end{equation}
+where $\bar{c} = -g_0(\bar{\psi}) \in \R$ is coupled directly to the nonlinear functional~\eqref{eq:g0_def}, and $\psi_{\mathrm{reg}}$ is represented as a piecewise polynomial of degree $q - 1$ ($q = 6$) on a graded mesh of $M_{\mathrm{core}} = 6$ panels on $[0, R_c]$ (clustered quadratically toward $0$) and $M_{\mathrm{tail}}$ panels on $[R_c, R_0]$ (clustered with power $1.5$ toward $R_c$). Solving the finite-dimensional coupled system $\bar{c} + g_0(\bar{\psi}) = 0$ and $\psi_{\mathrm{reg}} + \mathcal{L}[B(\bar{\psi},\bar{\psi}) - g_0(\bar{\psi})\mathbf{1}_{[0,R_c]}] = 0$ in IEEE-754 \texttt{float64} achieves residual norms $\|F_{\mathrm{core}}\|_\infty \le 10^{-13}$ for every $a \in [0.15, 0.36]$ (see \Cref{fig:l1_split}(c) for $a = 0.30$). Importantly, $\bar{\psi}$ need only be an \emph{approximate} solution; every rigorous error of the splitting is absorbed strictly into $Y_0$ in \texttt{Arb}.
+
+\subsection{Piecewise-Linear Legendre Galerkin Subspace and Approximate Inverse}
+
+To build an explicit, cancellation-free finite-rank operator $A_N$ on $\Bg$, we partition $[0, \Xi_{\max}]$ (with $\Xi_{\max} > R_0$) into $M = M_{\mathrm{in}} + M_{\mathrm{out}}$ panels $I_m = [e_m, e_{m+1}]$ of widths $h_m = e_{m+1} - e_m$ and midpoints $\mu_m = \frac{1}{2}(e_m + e_{m+1})$: $M_{\mathrm{in}}$ graded panels on $[0, x_{\mathrm{core}}]$ ($x_{\mathrm{core}} = 2.5$, power $1.70$) and $M_{\mathrm{out}}$ panels on $[x_{\mathrm{core}}, \Xi_{\max}]$. On each panel $I_m$ we define the local affine coordinate $u_m(\xi) = (\xi - \mu_m)/(h_m/2) \in [-1, 1]$ and the piecewise-linear Legendre subspace
+\[
+  V_N := \bigoplus_{m=0}^{M-1} \operatorname{span}\{1,\, u_m(\xi)\}\cdot \mathbf{1}_{I_m}(\xi),
+  \qquad N = 2M.
+\]
+Let $P_N : \Bg \to V_N$ denote the $L^2$-orthogonal projection onto $V_N$:
+\begin{equation}\label{eq:PN_def}
+  (P_N f)\big|_{I_m}(\xi)
+  = \frac{1}{h_m}\int_{I_m} f(\eta)\dd\eta
+    + \frac{3}{h_m}\,u_m(\xi)\int_{I_m} u_m(\eta)f(\eta)\dd\eta.
+\end{equation}
+The operator norm of $P_N$ on $\Bg$ is computed exactly in 64-digit \texttt{Arb} via duality as
+\[
+  \norm{P_N}_{\Bg} = \max_{0 \le m < M} \sup_{\eta \in I_m} \e^{-\gamma\eta} \frac{1}{h_m}
+  \int_{I_m} \e^{\gamma\xi}\abs{1 + 3 u_m(\eta) u_m(\xi)}\dd\xi,
+\]
+enclosing each panel supremum strictly over $8$ subintervals of $I_m$ using cancellation-free positive antiderivatives $\Phi_1(x) = (\e^x-1)/x$ and $\Psi_2(x) = ((x-1)\e^x+1)/x^2$.
+
+Let $DF_N(\bar{\psi}) = P_N DF(\bar{\psi})\big|_{V_N}$ be the $N \times N$ Galerkin Jacobian, and let $A_N \in \R^{N\times N}$ be an approximate inverse computed in \texttt{float64} and then cast exactly as a point matrix in 64-digit \texttt{Arb}. We define the infinite-dimensional approximate inverse operator $A : \Bg \to \Bg$ by
+\begin{equation}\label{eq:A_full}
+  A := (I - P_N) + A_N P_N = I + (A_N - I_N) P_N.
+\end{equation}
+By the triangle inequality and exact panel duality, we obtain the rigorous operator-norm bound
+\begin{equation}\label{eq:A_full_norm}
+  \norm{A}_{\Bg} \le A_{\mathrm{full}} := 1 + \norm{(A_N - I_N)P_N}_{\Bg},
+\end{equation}
+where both $\|A_N P_N\|_{\Bg}$ (tabulated as $\|A_N\|_{\Bg}$ for brevity) and $\|(A_N - I_N)P_N\|_{\Bg}$ are bounded strictly via the exact $\Bg$ column norms of $A_N$ and $A_N - I_N$. Note that $Z_2 = 2 A_{\mathrm{full}} C_{\mathrm{quad}}(\gamma, a)$ uses $A_{\mathrm{full}} = 1 + \|(A_N - I_N)P_N\|_{\Bg}$, matching the implementation directly; because subtracting $I_N$ removes the diagonal identity contribution before taking the $\Bg$ column norm, $A_{\mathrm{full}}$ can be slightly smaller than $\|A_N P_N\|_{\Bg}$ (for example, at $a = 0.30, N = 192$, $Z_2 / (2 C_{\mathrm{quad}}) = 15.2193$ versus $\|A_N P_N\|_{\Bg} = 15.5238$).
+
+\subsection{Zero-Sampling Bounds \texorpdfstring{$(Y_0, Z_0, Z_1, Z_2)$}{(Y0, Z0, Z1, Z2)} and Radii-Polynomial Theorem}
+
+Define the Newton-like fixed-point operator $T(\psi) := \psi - A F(\psi)$ on $\Bg$. To apply the Banach contraction mapping theorem on $\overline{B_{\Bg}(\bar{\psi}, r)}$, we require rigorous upper bounds $Y_0, Z_0, Z_1, Z_2 \ge 0$ satisfying
+\begin{align}
+  \norm{T(\bar{\psi}) - \bar{\psi}}_{\Bg} = \norm{A F(\bar{\psi})}_{\Bg} &\le Y_0, \label{eq:req_Y0} \\
+  \norm{DT(\bar{\psi})}_{\Bg} = \norm{I - A DF(\bar{\psi})}_{\Bg} &\le Z_0 + Z_1, \label{eq:req_Z01} \\
+  \norm{A\bigl(DF(\bar{\psi} + h) - DF(\bar{\psi})\bigr)}_{\Bg} &\le Z_2 \norm{h}_{\Bg} \quad \forall\, h \in \Bg. \label{eq:req_Z2}
+\end{align}
+We now state the four analytic lemmas implemented identically in 64-digit \texttt{flint.arb} arithmetic~\cite{Johansson2017}.
+
+\begin{lemma}[Defect Bound $Y_0$]\label{lem:Y0}
+Write $A F(\bar{\psi}) = A_N P_N F(\bar{\psi}) + (I - P_N)F(\bar{\psi})$. Decomposing the residual into its finite-dimensional Galerkin projection and its orthogonal tail yields
+\begin{equation}\label{eq:Y0_split}
+  \norm{A F(\bar{\psi})}_{\Bg} \le Y_0 := Y_{0,\mathrm{fin}} + Y_{0,\mathrm{proj}},
+\end{equation}
+where $Y_{0,\mathrm{fin}} \ge \|A_N P_N F(\bar{\psi})\|_{\Bg}$ and $Y_{0,\mathrm{proj}} \ge \|(I - P_N)F(\bar{\psi})\|_{\Bg}$ are enclosed without point sampling by separating the logarithmic core $\bar{c}\phi_0$ from the polynomial component $\psi_{\mathrm{reg}}$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item Near $t = 0$ ($t \le 10^{-7}$), exact closed-form moments $M_k(p_a, p_b) = \int_{p_a}^{p_b} t^k \e^{p_a^2 - t^2}\dd t$ via upper incomplete gamma functions in \texttt{acb}/\texttt{arb} cancel the $1/t$ factor analytically.
+  \item On $[10^{-7}, R_0]$ and $[R_0, \Xi_{\max}]$, the projected operator kernel $W(t) := A_N P_N (\frac{2}{t}\e^{\xi^2 - t^2}\mathbf{1}_{\xi \le t})$ is tabulated to second order on an adaptive sub-partition of $[0, \Xi_{\max}]$ with integration-by-parts bounds on $W'(t)$ and $W''(t)$ so that Fubini's theorem bounds both $\int W(t) r(t)\dd t$ and the high-frequency tail $\xi > \Xi_{\max}$.
+  \item The core residual $F_{\mathrm{core}}(\bar{\psi})$ cancels $\bar{c} + g_0(\bar{\psi})$ identically inside $[0, R_c]$, leaving only the smooth remainder evaluated in \texttt{acb.integral} / interval-enclosure quadrature with explicit mean-value-theorem error balls.
+\end{itemize}
+\end{lemma}
+
+\begin{lemma}[Finite-Dimensional Operator Defect $Z_0$]\label{lem:Z0}
+Restricting $I - A DF(\bar{\psi})$ to the finite-dimensional subspace $V_N$ gives $P_N(I - A DF(\bar{\psi}))P_N = I_N - A_N DF_N(\bar{\psi})$. By duality on $V_N$, its operator norm on $\Bg$ satisfies
+\begin{equation}\label{eq:Z0_bound}
+  \begin{aligned}
+    \norm{I_N - A_N DF_N(\bar{\psi})}_{\Bg}
+    \le Z_0 := \max_{0 \le m < M} \sup_{\eta \in I_m} \frac{\e^{-\gamma\eta}}{h_m}
+    \bigl\|&(I_N - A_N DF_N(\bar{\psi}))\\
+    &\bigl(\mathbf{1}_{I_m}(1 + 3 u_m(\eta) u_m)\bigr)\bigr\|_{\Bg},
+  \end{aligned}
+\end{equation}
+evaluated rigorously in 64-digit \texttt{Arb} via the exact panel $\Bg$-norm formulas for each column vector.
+\end{lemma}
+
+\begin{lemma}[Infinite-Dimensional Bulk and Tail Bound $Z_1$]\label{lem:Z1}
+Let $K := DF(\bar{\psi}) - I = 2 G(\bar{\psi}, \cdot)$ denote the compact linear Fr\'echet perturbation. Because $A = I + (A_N - I_N)P_N$ and $P_N$ annihilates $(I - P_N)$, the action of $I - A DF(\bar{\psi})$ on the infinite-dimensional tail subspace $(I - P_N)\Bg$ decomposes into
+\[
+  (I - A DF(\bar{\psi}))(I - P_N) = -\bigl(A_N P_N K + (I - P_N) K\bigr)(I - P_N).
+\]
+By duality over $\eta \in (0, \infty)$ (splitting the supremum into the finite panels $\eta \in I_j$, $0 \le j < M$, and the unbounded tail $\eta \ge \Xi_{\max}$),
+\begin{equation}\label{eq:Z1_split}
+  \norm{(I - A DF(\bar{\psi}))(I - P_N)}_{\Bg}
+  \le Z_1 := \max\bigl\{Z_{1,\mathrm{fin}},\, Z_{1,\mathrm{tail}}\bigr\},
+\end{equation}
+where $Z_{1,\mathrm{fin}} = \max_{0 \le j < M} (Z_{1,\mathrm{left}}^{(j)} + Z_{1,\mathrm{right}}^{(j)})$ combines the two branches of the symmetrized convolution kernel $B_{\mathrm{sym}}(\bar{\psi}, \delta_\eta)$ on $[0, \Xi_{\max}]$, and $Z_{1,\mathrm{tail}}$ encloses the unbounded domain $\eta \in [\Xi_{\max}, \infty)$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item The kernel $L_{N,t}(t) = P_N(\frac{2}{t}\e^{\xi^2 - t^2}\mathbf{1}_{\xi \le t})$ uses the exact rank-1 coefficient table
+  \[
+    \widetilde{C}_{m,q} = \int_{I_m} \frac{2}{h_m}\,\psi_{m,q}(\xi)\,\e^{\xi^2 - e_{m+1}^2}\dd\xi
+  \]
+  (evaluated via \texttt{acb.integral} to $10^{-12}$ relative accuracy) and second-order adaptive enclosures for $W(t) = A_N L_{N,t}(t)$, yielding exponential decay
+  \[
+    \norm{W(t)}_{\Bg} \le \frac{\Xi_{\max}}{t}\,\e^{\Xi_{\max}^2 - t^2}\norm{W(\Xi_{\max})}_{\Bg} \qquad (t \ge \Xi_{\max}).
+  \]
+  \item For $\eta \in [\Xi_{\max}, \Xi_{\max} + R_0]$ and $\eta \ge \Xi_{\max} + R_0$, Fubini's theorem bounds the two integral branches separately using the panel integrals $\int_{I_m^{\mathrm{core}}} |\bar{\psi}(s)|\dd s$ and the monotone tail factor $\phi_{\mathrm{tail}}(t) := \frac{1}{t}\int_t^\infty 2\e^{t^2-\tau^2}\dd\tau$.
+\end{itemize}
+\end{lemma}
+
+\begin{lemma}[Global Quadratic Constant $C_{\mathrm{quad}}$ and $Z_2$]\label{lem:Z2}
+Define the auxiliary function
+\[
+  \Phi_\gamma(t) := 2\int_0^t \e^{-(\gamma + 2t)u + u^2}\dd u, \qquad t > 0,
+  \qquad S_0(\gamma) := \sup_{t > 0} \Phi_\gamma(t).
+\]
+Then the bilinear integral operator $G(u,v) = \mathcal{L} B(u,v)$ in~\eqref{eq:fixed_point} is globally bounded on $\Bg \times \Bg \to \Bg$ with explicit constant
+\begin{equation}\label{eq:Cquad}
+  \begin{aligned}
+    \norm{G(u,v)}_{\Bg} &\le C_{\mathrm{quad}}(\gamma, a)\,\norm{u}_{\Bg}\norm{v}_{\Bg},\\
+    C_{\mathrm{quad}}(\gamma, a) &:= \frac{1}{\pi}\left[\max\!\left(a, \frac{1}{4(1+a)}\right) S_0(\gamma) + a\!\left(S_0(\gamma) + \frac{2}{\gamma\e}\right)\right].
+  \end{aligned}
+\end{equation}
+Consequently, since $F$ is purely quadratic,~\eqref{eq:req_Z2} holds with
+\begin{equation}\label{eq:Z2_bound}
+  Z_2 := 2\,A_{\mathrm{full}}\,C_{\mathrm{quad}}(\gamma, a).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Applying Tonelli's theorem to $\|G(u,v)\|_{\Bg}$ yields
+\[
+  \norm{G(u,v)}_{\Bg}
+  \le \int_0^\infty \left(\int_0^t \frac{2\,\e^{\gamma\xi + \xi^2 - t^2}}{t}\dd\xi\right)\abs{B(u,v)(t)}\dd t.
+\]
+Substituting $u = t - \xi$ in the inner integral yields $\frac{1}{t}\e^{\gamma t}\Phi_\gamma(t) \le \frac{1}{t}\e^{\gamma t} S_0(\gamma)$ (and also note the elementary bound $\Phi_\gamma(t) \le 2/(\gamma + t)$ for large $t$). For the first branch of $B(u,v)(t)$, write $s \in [0, t]$ and $z = t - s$; then $\e^{\gamma t} = \e^{\gamma s}\e^{\gamma z}$ and
+\[
+  \frac{\abs{s z - a z^2}}{t^2} = (1-x)\abs{x - a(1-x)} \le \max\!\left(a, \frac{1}{4(1+a)}\right) \qquad (x = s/t \in [0,1]),
+\]
+since $(1-x)(x - a(1-x)) = -(1+a)(1-x)^2 + (1-x) \le \frac{1}{4(1+a)}$ when $x \ge a(1-x)$, and $(1-x)(a(1-x) - x) \le a(1-x)^2 \le a$ when $x < a(1-x)$. For the second branch ($z = t + s$, $s > 0$), writing $\e^{\gamma t} = \e^{-2\gamma s}\e^{\gamma s}\e^{\gamma(t+s)}$ yields
+\[
+  \frac{a}{\pi}\int_0^\infty \int_0^\infty \e^{-2\gamma s}\!\left(1 + \frac{2s}{t}\right)\Phi_\gamma(t)\bigl(\e^{\gamma s}\abs{u(s)}\bigr)\bigl(\e^{\gamma(t+s)}\abs{v(t+s)}\bigr)\dd s\dd t.
+\]
+For the first term inside parentheses, $\e^{-2\gamma s}\Phi_\gamma(t) \le S_0(\gamma)$. For the second term, since $-2tu + u^2 = -u(2t-u) \le 0$ on $u \in [0, t]$ and $\gamma > 0$, we have the elementary bound
+\[
+  \frac{\Phi_\gamma(t)}{t} = \frac{2}{t}\int_0^t \e^{-\gamma u - u(2t-u)}\dd u \le \frac{2}{t}\int_0^t 1\dd u = 2,
+\]
+while maximizing $s \mapsto 2s\e^{-2\gamma s}$ over $s > 0$ attains its unique maximum at $s = 1/(2\gamma)$, giving $\sup_{s>0}(2s\e^{-2\gamma s}) = 1/(\gamma\e)$. Multiplying yields $\e^{-2\gamma s}\frac{2s}{t}\Phi_\gamma(t) \le \frac{2}{\gamma\e}$. Substituting $z = t + s$ for fixed $s > 0$ then gives
+\[
+  \int_0^\infty \bigl(\e^{\gamma s}\abs{u(s)}\bigr)\!\left(\int_s^\infty \e^{\gamma z}\abs{v(z)}\dd z\right)\dd s \le \norm{u}_{\Bg}\norm{v}_{\Bg}.
+\]
+Combining both branches and multiplying by $\frac{1}{\pi}$ establishes~\eqref{eq:Cquad}. In 64-digit \texttt{Arb}, $S_0(\gamma)$ is bounded rigorously over $[0, T_0]$ ($T_0 = 12$) using $400$ subintervals, each enclosed via $32$ monotonic subdivisions of $u \in [0, t]$, combined with the analytic tail bound $2/(\gamma + T_0)$. Since $DF(\bar{\psi}+h) - DF(\bar{\psi}) = 2 G(h, \cdot)$ is linear in $h$,~\eqref{eq:Z2_bound} follows from~\eqref{eq:A_full_norm}.
+\end{proof}
+
+\begin{theorem}[Radii-Polynomial Verification in $\Bg$]\label{thm:radii_poly}
+Let $Y_0, Z_0, Z_1, Z_2 \ge 0$ satisfy \Cref{lem:Y0,lem:Z0,lem:Z1,lem:Z2} with $Z_2 > 0$, and define the quadratic Radii Polynomial
+\begin{equation}\label{eq:radii_poly}
+  p(r) := Z_2 r^2 - (1 - Z_0 - Z_1) r + Y_0.
+\end{equation}
+If the strict interval-arithmetic inequalities
+\begin{equation}\label{eq:cert_conds}
+  Z_0 + Z_1 < 1,
+  \qquad
+  \Delta := (1 - Z_0 - Z_1)^2 - 4 Y_0 Z_2 > 0,
+\end{equation}
+hold, then $p$ has two positive real roots
+\[
+  r_\pm := \frac{(1 - Z_0 - Z_1) \pm \sqrt{\Delta}}{2 Z_2}, \qquad 0 < r_- < r_+,
+\]
+and for every $r_0 \in (r_-, r_+)$ (in particular, verified explicitly at $r_0 = \min(1.05\,r_-,\,\frac{1}{2}(r_-+r_+))$ with $p(r_0) < 0$), the operator $T(\psi) = \psi - AF(\psi)$ maps $\overline{B_{\Bg}(\bar{\psi}, r_0)}$ strictly into itself with contraction constant $\kappa = Z_0 + Z_1 + Z_2 r_0 < 1$. Hence there exists a unique $\psi^* \in \overline{B_{\Bg}(\bar{\psi}, r_0)}$ satisfying $T(\psi^*) = \psi^*$. Because $A$ is injective on $\Bg$ whenever $\|I - A DF(\bar{\psi})\|_{\Bg} < 1$, $\psi^*$ satisfies $F(\psi^*) = 0$, and uniqueness extends to the open ball $B_{\Bg}(\bar{\psi}, r_+)$.
+\end{theorem}
+
+\begin{proof}
+This is an immediate specialization of the standard Radii-Polynomial theorem~\cite{DayLessardMischaikow2007,vandenBergLessard2015,NakaoPlumWatanabe2019}. For any $\psi_1, \psi_2 \in \overline{B_{\Bg}(\bar{\psi}, r)}$ with $r \in (r_-, r_+)$, the mean-value theorem and~\eqref{eq:req_Z01}--\eqref{eq:req_Z2} yield
+\[
+  \norm{T(\psi_1) - T(\psi_2)}_{\Bg} \le (Z_0 + Z_1 + Z_2 r)\norm{\psi_1 - \psi_2}_{\Bg}.
+\]
+In particular, $\norm{T(\psi) - \bar{\psi}}_{\Bg} \le Y_0 + (Z_0 + Z_1 + Z_2 r)r = r + p(r) < r$, and because $r < r_+ < (1 - Z_0 - Z_1)/Z_2$, the Lipschitz factor satisfies $Z_0 + Z_1 + Z_2 r < 1$. Notice that injectivity of $A$ follows immediately from $A = I + (A_N - I_N)P_N$ and $Z_0 + Z_1 < 1$: if $A_N v = 0$ for some $v \in V_N \setminus \{0\}$, then $(I_N - A_N DF_N(\bar{\psi}))v = v$, contradicting $Z_0 \le Z_0 + Z_1 < 1$. Thus $T(\psi^*) = \psi^*$ implies $F(\psi^*) = 0$. Letting $r \uparrow r_+$ extends uniqueness to the open ball $B_{\Bg}(\bar{\psi}, r_+)$.
+\end{proof}
+
+% ===========================================================================
+\section{Unconditional 64-Digit Arb Existence Proofs for \texorpdfstring{$a \in [0.15, 0.30]$}{a in [0.15, 0.30]}}\label{sec:arb_results}
+% ===========================================================================
+
+We implement \Cref{lem:Y0,lem:Z0,lem:Z1,lem:Z2,thm:radii_poly} in \texttt{python-flint} (\texttt{flint.ctx.dps = 64})~\cite{Johansson2017}. All interval arithmetic operations and archived certificates are strictly outward-rounded in 64-digit \texttt{Arb} (and re-verified with $10^{-13}$ outward padding in \texttt{verify\_1d\_gclm\_cap.py}); tabulated entries in \Cref{tab:a030_ladder,tab:a_band} are displayed to four significant figures for readability.
+
+\subsection{Resolution and Domain-Scale Convergence at \texorpdfstring{$a = 0.30$}{a = 0.30}}\label{sec:a030_ladder}
+
+We first verify the behavior of the Radii-Polynomial bounds at the flagship parameter $a = 0.30$ across four Galerkin dimensions $N \in \{128, 192, 256, 384\}$ (with baseline parameters $R_0 = 7.5$, $\gamma = 1.80$, $R_c = 0.25$, $M_{\mathrm{core}} = 6$, $M_{\mathrm{tail}} = 24$, $q = 6$) and an independent domain-scale cross-check at $N = 256$ with $R_0 = 8.0$, $\Xi_{\max} = 17.3$, and $\gamma = 1.75$ (denoted Scale~B). In every run, the core approximate profile satisfies $\|F_{\mathrm{core}}\|_\infty \le 4.97 \times 10^{-14}$ with $\bar{c} = -29.2020$, $\Omega'(0) = -1.168262$, and $|\psi_{\mathrm{reg}}(R_0)| = 2.28 \times 10^{-13}$.
+
+\begin{table}[tbp]
+  \centering
+  \caption{64-digit \texttt{Arb} resolution and domain-scale convergence ladder at $a = 0.30$ in $\Bg$ ($C_{\mathrm{quad}} = 0.1592$ for $\gamma = 1.80$; $0.1619$ for Scale~B). All certified runs satisfy $p(r_0) < 0$ strictly at $r_0 = 1.05\,r_-$.}
+  \label{tab:a030_ladder}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lrrrrrrrrrr@{}}
+    \toprule
+    Case & $N$ & $\gamma$ & $R_0$ & $\Xi_{\max}$ & $Y_0$ & $Z_0$ & $Z_1$ & $Z_0+Z_1$ & $Z_2$ & $[r_-,\, r_+]$ \\
+    \midrule
+    Baseline & 128 & 1.80 & 7.5 & 15.0 & $2.543\times 10^{-3}$ & 0.1017 & 1.0436 & 1.1453 & 4.916 & --- (uncert.) \\
+    Baseline & 192 & 1.80 & 7.5 & 15.8 & $2.320\times 10^{-3}$ & 0.0672 & 0.6835 & 0.7507 & 4.845 & $[0.012200,\, 0.03925]$ \\
+    Baseline & 256 & 1.80 & 7.5 & 16.8 & $2.207\times 10^{-3}$ & 0.0538 & 0.6070 & 0.6609 & 4.819 & $[0.007256,\, 0.06312]$ \\
+    Scale~B  & 256 & 1.75 & 8.0 & 17.3 & $2.167\times 10^{-3}$ & 0.0555 & 0.5996 & 0.6551 & 5.012 & $[0.006993,\, 0.06183]$ \\
+    Baseline & 384 & 1.80 & 7.5 & 17.8 & $2.087\times 10^{-3}$ & 0.0603 & 0.5450 & 0.6053 & 4.792 & $[0.005680,\, 0.07669]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:a030_ladder} and \Cref{fig:a030_conv} confirm clean, monotone asymptotic behavior:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item At $N = 128$, the finite-domain term $Z_{1,\mathrm{fin}} = 1.0436$ pushes $Z_0 + Z_1 = 1.1453 > 1$ ($\Delta = -2.888 \times 10^{-2}$), so the proof fails to close.
+  \item Raising the Galerkin dimension to $N = 192$ drops $Z_1$ sharply to $0.6835$, achieving the first unconditional proof with $\Delta = 1.718 \times 10^{-2}$, $r_- = 0.012200$, $r_+ = 0.03925$, and $p(r_0) = -7.815 \times 10^{-5}$ (runtime $602.3\,\mathrm{s}$).
+  \item Further refinement to $N = 256$ and $N = 384$ shrinks the linear bound monotonically to $0.6609$ and $0.6053$, contracts $r_-$ by more than a factor of two ($0.012200 \to 0.007256 \to 0.005680$), and nearly doubles the local uniqueness radius ($0.03925 \to 0.06312 \to 0.07669$). The norm $\|A_N\|_{\Bg}$ remains stable across all resolutions ($15.63$, $15.52$, $15.52$, $15.56$), while $Z_2$ decreases gently ($4.916 \to 4.792$).
+  \item The independent domain-scale cross-check (Scale~B: $R_0 = 8.0$, $\gamma = 1.75$, $\Xi_{\max} = 17.3$) reproduces the $N = 256$ proof with $Z_0 + Z_1 = 0.6551$, $\Delta = 7.553 \times 10^{-2}$, and $[r_-, r_+] = [0.006993, 0.06183]$, confirming robustness to the cutoff and weight choices.
+\end{itemize}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig02_arb_convergence_a030.pdf}
+  \caption{Convergence of the 64-digit \texttt{Arb} Radii-Polynomial bounds at $a = 0.30$ in $\Bg$. \textbf{(a)} Monotone decrease of $Z_0 + Z_1$, $Z_1$, $Y_0$, and the certified existence radius $r_-$ across $N \in \{128, 192, 256, 384\}$, together with the independent domain-scale cross-check Scale~B ($R_0 = 8.0, \gamma = 1.75$). \textbf{(b)} Radii polynomials $p(r) = Z_2 r^2 - (1 - Z_0 - Z_1)r + Y_0$; the negative trough deepens and the uniqueness interval $[r_-, r_+]$ widens steadily from $N = 192$ to $N = 384$.}
+  \label{fig:a030_conv}
+\end{figure}
+
+\subsection{Extended Certified Band Across \texorpdfstring{$a \in [0.15, 0.36]$}{a in [0.15, 0.36]}}\label{sec:a_band}
+
+Applying the same zero-sampling 64-digit \texttt{Arb} framework across eleven advection weights $a \in [0.15, 0.36]$ requires adapting the pair $(\gamma, R_0)$ to the physical decay rate of $\psi^*(\xi)$. For smaller $a$, the frequency-space profile $\psi^*(\xi)$ decays more slowly (e.g., at $a = 0.15$, $\Omega'(0) = -4.4520$ and $R_0 = 12.5, M_{\mathrm{tail}} = 40$ are required to drive $|\psi_{\mathrm{reg}}(R_0)| = 1.68 \times 10^{-10}$), so lowering $\gamma$ from $1.80$ to $0.90$ prevents exponential amplification of the tail defect $Y_{0,\mathrm{proj}}$ while simultaneously keeping $\|A_N\|_{\Bg}$ compact ($6.30$ at $a = 0.15$). Conversely, for larger $a$, $\psi^*(\xi)$ decays far more rapidly (at $a = 0.36$, $|\psi_{\mathrm{reg}}(5.0)| = 7.57 \times 10^{-17}$), enabling smaller $R_0$ and larger $\gamma$ to moderate the growth of $\|A_N\|_{\Bg}$.
+
+\Cref{tab:a_band} and \Cref{fig:a_band} report the best attempt for every target $a \in [0.15, 0.36]$ (selecting the smallest $r_-$ among certified runs, and the smallest $Z_0 + Z_1$ among uncertified runs). All eleven underlying core profiles satisfied the strict residual gate $\|F_{\mathrm{core}}\|_\infty \le 9.95 \times 10^{-14}$ before interval verification began.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Summary of zero-sampling 64-digit \texttt{Arb} Radii-Polynomial verification across eleven advection weights $a \in [0.15, 0.36]$. Seven targets ($a \in \{0.15, 0.18, 0.20, 0.22, 0.25, 0.28, 0.30\}$) certify unconditionally (\Cref{thm:main}); the four uncertified targets ($a \ge 0.32$) report the attempt minimizing $Z_0 + Z_1$.}
+  \label{tab:a_band}
+  \scriptsize
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{@{}rclrrrrrrrrrrl@{}}
+    \toprule
+    $a$ & Status & $N$ & $\gamma$ & $R_0$ & $\Xi_{\max}$ & $Y_0$ & $Z_0$ & $Z_1$ & $Z_0{+}Z_1$ & $\|A_N\|_{\Bg}$ & $Z_2$ & $\Delta$ & $[r_-,\, r_+]$ \\
+    \midrule
+    0.15 & Cert.   & 256 & 0.90 & 12.5 & 23.5 & $1.295\mathrm{e}{-2}$ & 0.0352 & 0.4216 & 0.4567 &  6.30 &  1.537 & $ 2.156\mathrm{e}{-1}$ & $[0.02570,\, 0.32784]$ \\
+    0.18 & Cert.   & 256 & 1.05 & 11.5 & 21.5 & $5.907\mathrm{e}{-3}$ & 0.0355 & 0.4070 & 0.4425 &  6.72 &  1.679 & $ 2.712\mathrm{e}{-1}$ & $[0.01096,\, 0.32112]$ \\
+    0.20 & Cert.   & 256 & 1.15 & 10.5 & 20.0 & $3.215\mathrm{e}{-3}$ & 0.0383 & 0.3883 & 0.4266 &  7.30 &  1.866 & $ 3.048\mathrm{e}{-1}$ & $[0.00571,\, 0.30163]$ \\
+    0.22 & Cert.   & 256 & 1.35 &  9.5 & 18.5 & $3.381\mathrm{e}{-3}$ & 0.0400 & 0.4190 & 0.4590 &  7.98 &  2.049 & $ 2.650\mathrm{e}{-1}$ & $[0.00640,\, 0.25768]$ \\
+    0.25 & Cert.   & 256 & 1.80 &  7.5 & 16.8 & $2.485\mathrm{e}{-2}$ & 0.0426 & 0.4070 & 0.4496 &  9.35 &  2.343 & $ 7.003\mathrm{e}{-2}$ & $[0.06097,\, 0.17389]$ \\
+    0.28 & Cert.   & 192 & 1.80 &  7.5 & 15.8 & $2.326\mathrm{e}{-3}$ & 0.0483 & 0.5709 & 0.6191 & 11.77 &  3.385 & $ 1.136\mathrm{e}{-1}$ & $[0.00648,\, 0.10604]$ \\
+    0.30 & Cert.   & 384 & 1.80 &  7.5 & 17.8 & $2.087\mathrm{e}{-3}$ & 0.0603 & 0.5450 & 0.6053 & 15.56 &  4.792 & $ 1.158\mathrm{e}{-1}$ & $[0.00568,\, 0.07669]$ \\
+    \midrule
+    0.32 & Uncert. & 384 & 2.50 &  5.6 & 15.0 & $5.200\mathrm{e}{-3}$ & 0.0672 & 0.7743 & 0.8416 & 17.60 &  4.735 & $-7.340\mathrm{e}{-2}$ & --- \\
+    0.34 & Uncert. & 384 & 2.80 &  5.2 & 15.0 & $8.607\mathrm{e}{-3}$ & 0.1203 & 0.9759 & 1.0962 & 26.53 &  7.100 & $-2.352\mathrm{e}{-1}$ & --- \\
+    0.35 & Uncert. & 384 & 2.90 &  5.0 & 15.0 & $1.595\mathrm{e}{-2}$ & 0.2003 & 1.2022 & 1.4025 & 37.57 & 10.159 & $-4.862\mathrm{e}{-1}$ & --- \\
+    0.36 & Uncert. & 384 & 3.10 &  4.8 & 14.8 & $4.531\mathrm{e}{-2}$ & 0.4220 & 1.6985 & 2.1205 & 59.98 & 15.991 & $-1.642\mathrm{e}{+0}$ & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig03_certified_a_band.pdf}
+  \caption{Unconditional 64-digit \texttt{Arb} certification map across $a \in [0.15, 0.36]$. For uncertified points ($a \ge 0.32$), the attempt minimizing $Z_0 + Z_1$ is plotted (including $N = 384$ at $a = 0.35$ with $Z_0 + Z_1 = 1.4025$). \textbf{(a)} Linear contraction bound $Z_0 + Z_1$ against the contraction threshold $1$; all seven points in $[0.15, 0.30]$ lie well below $0.62$. \textbf{(b)} Growth of the approximate inverse norm $\|A_N\|_{\Bg}$ (solid navy) and defect bound $Y_0$ (dashed crimson). \textbf{(c)} Certified existence and local uniqueness intervals $[r_-, r_+]$ in $\Bg$ for the seven proven parameters.}
+  \label{fig:a_band}
+\end{figure}
+
+Every certified point shows substantial linear contraction margin ($0.4266 \le Z_0 + Z_1 \le 0.6191$, at least $0.38$ below unity) and positive discriminant $\Delta \in [0.0700, 0.3048]$. Single-point runtimes ranged from $421.9\,\mathrm{s}$ ($a = 0.15$) to $507.9\,\mathrm{s}$ ($a = 0.22$).
+
+\begin{remark}[Defect at $a = 0.25$ and Barriers for $a \ge 0.32$]\label{rem:a_band_barriers}
+Two diagnostic features in \Cref{tab:a_band} and \Cref{fig:a_band}(b) merit explicit explanation:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Modest $Y_0$ bump at $a = 0.25$:} The parameter $a = 0.25$ sits at the transition between the adapted smaller-$a$ choices ($\gamma \le 1.35, R_0 \ge 9.5, M_{\mathrm{tail}} \ge 32$) and the baseline configuration ($\gamma = 1.80, R_0 = 7.5, M_{\mathrm{tail}} = 24$). Its slightly larger core truncation tail $|\psi_{\mathrm{reg}}(R_0)| = 7.20 \times 10^{-10}$ weighted by $\e^{1.80 \cdot 7.5}$ inflates $Y_0$ to $2.485 \times 10^{-2}$ (compared with $3.381 \times 10^{-3}$ at $a = 0.22$ and $2.326 \times 10^{-3}$ at $a = 0.28$), yet the strong linear margin ($Z_0 + Z_1 = 0.4496$) still closes the proof cleanly with $[r_-, r_+] = [0.06097, 0.17389]$.
+  \item \emph{Why $a \ge 0.32$ remains uncertified at $N \le 384$:} At $a = 0.32$, linear contraction already succeeds ($Z_0 + Z_1 = 0.8416 < 1$), but $\Delta = -7.340 \times 10^{-2} < 0$. To test whether enlarging the frequency cutoff $\Xi_{\max}$ alone could close $a = 0.32$, we ran two additional targeted $N = 384$ verifications with $\Xi_{\max} = 21.0$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item $\gamma = 2.00, R_0 = 6.8$: $Z_{1,\mathrm{tail}}$ fell from $0.7743$ to $0.5853$ and $Y_0$ fell from $5.200\times 10^{-3}$ to $3.539\times 10^{-3}$, but diluting the same $N = 384$ modes over the wider interval raised $Z_{1,\mathrm{fin}}$ from $0.6080$ to $0.7927$ and $\|A_N\|_{\Bg}$ to $21.23$ ($Z_0 + Z_1 = 0.8699, Z_2 = 6.616, \Delta = -7.673 \times 10^{-2}$).
+    \item $\gamma = 2.20, R_0 = 6.5$: $Z_{1,\mathrm{tail}} = 0.5873$, $Y_0 = 3.805\times 10^{-3}$, $Z_{1,\mathrm{fin}} = 0.8195$, $\|A_N\|_{\Bg} = 19.44$ ($Z_0 + Z_1 = 0.8926, Z_2 = 5.693, \Delta = -7.512 \times 10^{-2}$).
+  \end{itemize}
+  Thus $a = 0.32$ sits just outside the $N = 384$ budget due to a competing $Z_{1,\mathrm{tail}}$ versus $Z_{1,\mathrm{fin}}$ trade-off (and would likely close at $N \approx 512\text{--}640$). For $a = 0.34, 0.35, 0.36$, the dominant obstruction becomes intrinsic conditioning: $\|A_N\|_{\Bg}$ surges monotonically from $15.56$ ($a = 0.30$) to $26.53$ ($a = 0.34$), $37.57$ ($a = 0.35$), and $59.98$ ($a = 0.36$), driving $Z_2$ from $4.792$ to $15.991$. As shown next in \Cref{sec:termination_imex}, this divergence directly reflects the approach of the leading stable eigenvalue $\lambda_1(a)$ toward zero at the viscous branch termination threshold $a_c^{\mathrm{visc}} \approx 0.386490$.
+\end{enumerate}
+\end{remark}
+
+% ===========================================================================
+\section{Viscous Branch Termination, Hypodissipative Continuation, and IMEX Verification}\label{sec:termination_imex}
+% ===========================================================================
+
+To place the certified band $a \in [0.15, 0.30]$ within the global bifurcation structure of~\eqref{eq:gclm_phys}, we combine pseudo-arclength continuation~\cite{DoedelKellerKernevez1991}, complex-step linearizations~\cite{SquireTrapp1998,MartinsSturdzaAlonso2003,TrefethenEmbree2005}, and independent physical-space time integration~\cite{AscherRuuthSpiteri1997}. All classical solves operate in IEEE-754 \texttt{float64} and \texttt{complex128} arithmetic with zero artificial viscosity, zero spectral filtering, zero amplitude clipping, and a strict Newton residual tolerance $\|F\|_\infty < 10^{-12}$.
+
+\subsection{Exact Threshold and Mechanism of Viscous Branch Termination \texorpdfstring{$a_c^{\mathrm{visc}}$}{a_c (visc)}}\label{sec:branch_term}
+
+To continue past $a = 0.30$ without losing spatial conditioning near termination, we introduce the \emph{normalized gauge} fixing the origin slope $\Omega_X(0) = -2$ and promoting the effective viscosity $\hat{\nu}$ to a free continuation parameter:
+\begin{equation}\label{eq:norm_gauge}
+  \Omega + \gamma X\Omega_X + a U\Omega_X - U_X\Omega + \hat{\nu}(-\partial_{xx})^\alpha \Omega = 0,
+  \qquad \Omega_X(0) = -2,
+  \qquad \gamma = \frac{1}{2\alpha}.
+\end{equation}
+Any solution of~\eqref{eq:norm_gauge} with $\hat{\nu} > 0$ maps identically to a physical-gauge solution ($\nu = 1$) of~\eqref{eq:gclm_phys} via the exact scaling symmetry
+\begin{equation}\label{eq:exact_rescaling}
+  \Omega_{\mathrm{phys}}(X) = \Omega_{\mathrm{norm}}\!\left(\hat{\nu}^{\gamma} X\right),
+  \qquad -\Omega_{\mathrm{phys}}'(0) = 2\,\hat{\nu}^{\gamma},
+  \qquad \norm{\Omega_{\mathrm{phys}}}_\infty = \norm{\Omega_{\mathrm{norm}}}_\infty.
+\end{equation}
+For classical viscosity ($\alpha = 1, \gamma = 1/2$), starting from $a = 0.30$ ($\hat{\nu} = 0.341180$, $2\sqrt{\hat{\nu}} = 1.168213$ at $N = 192, L = 4.0$) and continuing~\eqref{eq:norm_gauge} upward in $a$ reveals a strikingly simple termination mechanism:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{No saddle-node fold and no amplitude collapse:} In the normalized gauge, $\hat{\nu}(a)$ decreases monotonically and crosses zero smoothly with strictly negative slope ($\mathrm{d}\hat{\nu}/\mathrm{d}a = -1.757828$ at $N = 192, L = 6.0$; $-0.673797$ at $N = 256, L = 4.0$), entering the unphysical anti-diffusive region $\hat{\nu} < 0$ for $a > a_c^{\mathrm{visc}}$.
+  \item \emph{Exact coincidence with the inviscid $\gamma = 1/2$ crossing:} At $\hat{\nu} = 0$,~\eqref{eq:norm_gauge} reduces identically to the inviscid self-similar equation at exponent $\gamma = 1/2$. Solving directly for $(c_{\mathrm{norm}}, a_c^{\mathrm{visc}})$ with $\hat{\nu} = 0$ and $\gamma = 1/2$ satisfies the normalized residual to $9.99 \times 10^{-16}\text{--}3.57 \times 10^{-15}$ across all grids.
+  \item \emph{Scale-diverging physical limit:} By~\eqref{eq:exact_rescaling}, as $a \to (a_c^{\mathrm{visc}})^-$, the physical solution retains an $O(1)$ peak amplitude $\|\Omega_{\mathrm{phys}}\|_\infty \to 1.4915$, while its characteristic spatial width diverges as $\ell_{\mathrm{scale}} = \hat{\nu}^{-1/2} \to \infty$ and its origin slope vanishes as $-\Omega_{\mathrm{phys}}'(0) = 2\hat{\nu}^{1/2} \to 0$. Using matched-scale grids $L_{\mathrm{phys}} = L/\sqrt{\hat{\nu}}$, we verify the exact physical-gauge equation ($\nu = 1, \alpha = 1$) down to $a_c^{\mathrm{visc}} - 5 \times 10^{-6}$ ($L_{\mathrm{phys}} = 2022.7$ at $N = 192, L = 6.0$, residual $1.69 \times 10^{-15}$, scaling identity error $1.7 \times 10^{-10}$).
+\end{itemize}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Multi-grid and domain-scale convergence of the viscous branch termination threshold $a_c^{\mathrm{visc}}$ (identified as the exact inviscid $\gamma = 1/2$ crossing), together with the measured far-field decay exponent $p$ in $|\Omega_{\mathrm{inv}}(X)| \sim C X^{-p}$ on $X \in [30, 400]$ and high-mode spectral tail ratio.}
+  \label{tab:ac_visc}
+  \small
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $N$ & $L$ & $a_c^{\mathrm{visc}}$ & Tail exponent $p$ & Spectral tail ratio & Residual $\|F\|_\infty$ \\
+    \midrule
+    128 &  4.0 & 0.386820107671 & 2.00668 & $2.87 \times 10^{-7}$ & $9.99 \times 10^{-16}$ \\
+    192 &  4.0 & 0.386714943519 & 1.99886 & $8.43 \times 10^{-8}$ & $1.42 \times 10^{-15}$ \\
+    256 &  4.0 & 0.386660276932 & 1.99916 & $3.54 \times 10^{-8}$ & $1.38 \times 10^{-15}$ \\
+    192 &  6.0 & 0.386553238513 & 1.99924 & $5.32 \times 10^{-8}$ & $2.00 \times 10^{-15}$ \\
+    256 &  6.0 & 0.386537886213 & 1.99989 & $2.24 \times 10^{-8}$ & $2.22 \times 10^{-15}$ \\
+    256 & 10.0 & 0.386498302736 & 1.99979 & $1.16 \times 10^{-8}$ & $3.57 \times 10^{-15}$ \\
+    384 &  6.0 & 0.386521889261 & 1.99974 & $6.60 \times 10^{-9}$ & $2.22 \times 10^{-15}$ \\
+    384 & 10.0 & 0.386495081512 & 1.99978 & $3.43 \times 10^{-9}$ & $3.55 \times 10^{-15}$ \\
+    384 & 16.0 & \textbf{0.386489615047} & 1.99979 & $2.14 \times 10^{-9}$ & $2.51 \times 10^{-15}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+As shown in \Cref{tab:ac_visc} and \Cref{fig:branch_term}, the algebraic convergence in $L$ and $N$ arises because the limiting inviscid profile at $\gamma = 1/2$ decays exactly as $|\Omega_{\mathrm{inv}}(X)| \sim X^{-1.99979}$ (slower than the $X^{-3}$ decay of the viscous branch). At our highest-resolution, largest-scale configurations, the cross-scale difference drops to $|a_c(384, 10) - a_c(384, 16)| = 5.47 \times 10^{-6}$ and the cross-resolution difference to $|a_c(256, 10) - a_c(384, 10)| = 3.22 \times 10^{-6}$, pinning the threshold to
+\begin{equation}\label{eq:ac_visc_val}
+  a_c^{\mathrm{visc}} = 0.386490 \pm 5.5 \times 10^{-6}.
+\end{equation}
+Log-log power-law fits on $10^{-5} \le a_c^{\mathrm{visc}} - a \le 5 \times 10^{-3}$ at $(N, L) = (192, 6.0)$ confirm the theoretical scaling exponents:
+\[
+  \hat{\nu}(a) \propto (a_c^{\mathrm{visc}} - a)^{1.032}, \qquad
+  -\Omega_{\mathrm{phys}}'(0) \propto (a_c^{\mathrm{visc}} - a)^{0.508}, \qquad
+  \norm{\Omega_{\mathrm{phys}}}_\infty \propto (a_c^{\mathrm{visc}} - a)^{0.00045}.
+\]
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig04_branch_termination_ac.pdf}
+  \caption{Pinpointing the viscous branch termination threshold $a_c^{\mathrm{visc}} = 0.386490 \pm 5.5 \times 10^{-6}$ and its scale-diverging inviscid-limit mechanism. \textbf{(a)} Physical-gauge amplitude $\|\Omega\|_\infty$ remains $O(1)$ ($\to 1.4915$) while origin slope $-\Omega'(0) = 2\sqrt{\hat{\nu}} \to 0$ as $a \to a_c^{\mathrm{visc}}$ ($N = 256, L = 4.0$). \textbf{(b)} Critical log-log scaling versus $a_c - a$ on $N = 192, L = 6.0$ matched-scale grids, confirming $\hat{\nu} \propto (a_c - a)^{1.03}$, $-\Omega'(0) \propto (a_c - a)^{0.51}$, and the approach of $-\lambda_1(a)$ toward zero (with the small finite-grid plateau explained in \Cref{rem:lambda1_plateau}). \textbf{(c)} Multi-grid and domain-scale convergence of $a_c^{\mathrm{visc}}$ across $N \in \{128, 192, 256, 384\}$ and $L \in \{4, 6, 10, 16\}$.}
+  \label{fig:branch_term}
+\end{figure}
+
+\begin{remark}[Finite-Grid Plateau in $-\lambda_1(a)$ and Restored Dilation Symmetry]\label{rem:lambda1_plateau}
+In \Cref{fig:branch_term}(b), the leading non-time-shift eigenvalue $-\lambda_1(a)$ tracks $(a_c^{\mathrm{visc}} - a)^{0.508}$ smoothly down to $a_c - a \approx 5 \times 10^{-4}$ before leveling off at a tiny residual plateau near $2.91 \times 10^{-4}$ on $(N, L) = (192, 6.0)$. Comparing the exact inviscid ($\hat{\nu} = 0$) spectrum across grids confirms that this plateau is purely a finite-discretization artifact rather than a physical spectral gap:
+\[
+  -\lambda_1^{\mathrm{inv}}(a_c^{\mathrm{visc}}) =
+  \begin{cases}
+    1.45 \times 10^{-3} & (N = 128,\, L = 4.0),\\
+    9.82 \times 10^{-4} & (N = 192,\, L = 4.0),\\
+    7.41 \times 10^{-4} & (N = 256,\, L = 4.0),\\
+    2.83 \times 10^{-4} & (N = 192,\, L = 6.0).
+  \end{cases}
+\]
+At $\hat{\nu} = 0$, the equation recovers the exact continuous radial dilation symmetry $\Omega(X) \mapsto \Omega(\mu X)$, whose neutral generator $v_{\mathrm{dil}} = X\Omega_X$ forces the exact continuum eigenvalue $\lambda_{\mathrm{dil}} = 0$. The shrinking plateau reflects the algebraic resolution error of that neutral mode due to the $X^{-2.000}$ inviscid tail. Throughout the entire viscous branch $a < a_c^{\mathrm{visc}}$, all resolved non-time-shift eigenvalues remain strictly in the open left half-plane ($M_{\mathrm{phys}} = 0$), confirming linear asymptotic stability.
+\end{remark}
+
+\subsection{Inviscid Benchmark, Hypodissipative \texorpdfstring{$\alpha$}{alpha}-Branches, and IMEX Blowup Verification}\label{sec:hypo_imex}
+
+\paragraph{Inviscid ($\nu = 0$) benchmark.}
+As a stringent check of our Hilbert-transform and continuation machinery, we verify the inviscid self-similar exponent at $a = 0$ ($\gamma = 1$) and $a = 0.5$ ($\gamma = 1/3$), as well as the critical inviscid threshold $a_c^{\mathrm{inv}}$ against the high-precision reference value $a_{c,\mathrm{LSS}} = 0.6890665337007457$ of Lushnikov, Silantyev, and Siegel~\cite{LushnikovSilantyevSiegel2021} (see also~\cite{ChenHouHuang2021,HuangQinWangWei2024}):
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item $N = 64, L = 4.0$: $|\gamma(0)-1| = 6.69\times 10^{-12}$, $|\gamma(0.5)-\tfrac{1}{3}| = 3.66\times 10^{-15}$, $|a_c^{\mathrm{inv}} - a_{c,\mathrm{LSS}}| = 2.25\times 10^{-8}$.
+  \item $N = 96, L = 4.0$: $|\gamma(0)-1| = 6.00\times 10^{-15}$, $|\gamma(0.5)-\tfrac{1}{3}| = 9.44\times 10^{-16}$, $|a_c^{\mathrm{inv}} - a_{c,\mathrm{LSS}}| = 2.59\times 10^{-11}$.
+  \item $N = 128, L = 4.0$: $|\gamma(0)-1| = 2.89\times 10^{-15}$, $|\gamma(0.5)-\tfrac{1}{3}| = 1.20\times 10^{-14}$, $|a_c^{\mathrm{inv}} - a_{c,\mathrm{LSS}}| = 1.45\times 10^{-13}$.
+  \item $N = 96, L = 6.0$: $|\gamma(0)-1| = 1.15\times 10^{-11}$, $|\gamma(0.5)-\tfrac{1}{3}| = 3.33\times 10^{-16}$, $a_c^{\mathrm{inv}} = 0.6890665337007524$ ($|a_c^{\mathrm{inv}} - a_{c,\mathrm{LSS}}| = 6.77\times 10^{-15}$).
+\end{itemize}
+
+\paragraph{Hypodissipative and hyperdissipative $\alpha$-continuation.}
+Continuing~\eqref{eq:norm_gauge} in $\hat{\nu}$ from the inviscid limit ($\hat{\nu} = 0$, $\alpha_{\mathrm{inv}} = 1/(2\gamma_{\mathrm{inv}})$) with the exact fractional Laplacian $(-\partial_{xx})^\alpha$ discretized via the DST-I rational-Hilbert operator yields smooth, globally stable ($M_{\mathrm{phys}} = 0$) families spanning both hypodissipative ($\alpha < 1$) and hyperdissipative ($\alpha > 1$) regimes, summarized in \Cref{tab:hypo_imex} and \Cref{fig:hypo_imex}(a). At $a = 0.30$, the $N = 96, L = 4.0$ branch overlaps its $L = 6.0$ counterpart visually across the entire range, with $\hat{\nu}(1.5) = 1.351870$ agreeing to $12$ digits across $(N, L) = (64, 4)$, $(96, 4)$, and $(96, 6)$. An extended continuation at $a = 0.30$ reaches $\alpha_{\max} = 2.867803$ ($\hat{\nu}_{\max} = 6.114$, max residual $9.78 \times 10^{-14}$) with no fold or loss of stability.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Summary of unregularized 1D fractional gCLM $\alpha$-continuation branches (top) and independent physical-space IMEX ARS(2,2,2) blowup verification at $\alpha = 1, \nu = 1$, $t_{\mathrm{end}} = 0.04\,T^*$ (bottom).}
+  \label{tab:hypo_imex}
+  \footnotesize
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \multicolumn{7}{l}{\emph{Part A: Fractional $\alpha$-continuation branches ($\|F\|_\infty < 10^{-13}$)}} \\
+    Branch & $N$ & $L$ & $\alpha_{\mathrm{inv}}$ & $\alpha_{\max}$ & Max $\|F\|_\infty$ & Max $M_{\mathrm{phys}}$ \\
+    \midrule
+    $a = 0.25$          & 96 & 4.0 & 0.726934 & 1.405034 & $9.84 \times 10^{-15}$ & 0 \\
+    $a = 0.30$          & 64 & 4.0 & 0.805111 & 1.957515 & $1.02 \times 10^{-14}$ & 0 \\
+    $a = 0.30$          & 96 & 4.0 & 0.805710 & 1.957516 & $5.51 \times 10^{-15}$ & 0 \\
+    $a = 0.30$          & 96 & 6.0 & 0.807664 & 1.957516 & $6.11 \times 10^{-15}$ & 0 \\
+    $a = 0.30$ (ext.)   & 96 & 4.0 & 0.805710 & 2.867803 & $9.78 \times 10^{-14}$ & 0 \\
+    $a = 0.35$          & 96 & 4.0 & 0.906089 & 3.020615 & $8.53 \times 10^{-14}$ & 0 \\
+    \midrule
+    \multicolumn{7}{l}{\emph{Part B: Physical-space IMEX ARS(2,2,2) blowup ($N = 192, L = 4.0, t_{\mathrm{end}} = 0.04\,T^*$)}} \\
+    Parameter & $\Delta t = 4\mathrm{e}{-3}$ & $2\mathrm{e}{-3}$ & $1\mathrm{e}{-3}$ & $5\mathrm{e}{-4}$ & $2.5\mathrm{e}{-4}$ & Self-conv.\ orders \\
+    \midrule
+    $a = 0.30$ (rel.\ $L^\infty$) & $9.98\times 10^{-7}$ & $2.89\times 10^{-7}$ & $2.89\times 10^{-7}$ & $2.89\times 10^{-7}$ & $2.89\times 10^{-7}$ & $1.993,\; 1.997,\; 1.998$ \\
+    $a = 0.25$ (rel.\ $L^\infty$) & $1.22\times 10^{-6}$ & $3.14\times 10^{-7}$ & $1.41\times 10^{-7}$ & $1.41\times 10^{-7}$ & $1.41\times 10^{-7}$ & $1.993,\; 1.996,\; 1.998$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Independent physical-space IMEX ARS(2,2,2) blowup verification.}
+To confirm independently that the locked profiles generate genuine finite-time self-similar blowup under the time-dependent PDE~\eqref{eq:gclm_phys} with $\alpha = 1, \nu = 1$, we initialize $\omega(x,0) = \Omega^*(x)$ (corresponding to $T^* = 1$) and integrate forward without any rescaling or filtering using the L-stable, two-stage implicit-explicit Runge--Kutta scheme ARS(2,2,2)~\cite{AscherRuuthSpiteri1997}, treating $-\partial_{xx}\omega$ implicitly and $u_x\omega - a u\omega_x$ explicitly. Over $\Delta t \in \{4\times 10^{-3}, 2\times 10^{-3}, 10^{-3}, 5\times 10^{-4}, 2.5\times 10^{-4}\}$ up to $t_{\mathrm{end}} = 0.04\,T^*$ at $N = 192, L = 4.0$, the successive temporal differences $\|u_{\Delta t} - u_{\Delta t/2}\|_\infty$ yield observed orders
+\[
+  p = 1.993,\; 1.997,\; 1.998 \quad (a = 0.30),
+  \qquad
+  p = 1.993,\; 1.996,\; 1.998 \quad (a = 0.25),
+\]
+matching the theoretical second-order accuracy of ARS(2,2,2) (\Cref{fig:hypo_imex}(b)). Relative to the exact self-similar blowup profile $\omega_{\mathrm{ss}}(x, t) = (1 - t)^{-1}\Omega^*(x/\sqrt{1-t})$, the error hits its spectral spatial floor at $2.890 \times 10^{-7}$ ($a = 0.30$) and $1.407 \times 10^{-7}$ ($a = 0.25$) for $N = 192$---decreasing by more than a factor of $2.7$ relative to the $N = 128$ floor ($8.126 \times 10^{-7}$ at $a = 0.30$ and $3.932 \times 10^{-7}$ at $a = 0.25$ at $t_{\mathrm{end}} = 0.05\,T^*$; \Cref{fig:hypo_imex}(c)).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig05_hypodissipative_and_imex.pdf}
+  \caption{Global stability of fractional branches and independent time-domain blowup verification. \textbf{(a)} Unregularized 1D gCLM $\alpha$-continuation branches for $a \in \{0.25, 0.30, 0.35\}$ (all points linearly stable, $M_{\mathrm{phys}} = 0$, residual $< 10^{-13}$); the $N = 96, L = 4$ and $L = 6$ curves at $a = 0.30$ coincide visually. \textbf{(b)} Temporal self-convergence $\|u_{\Delta t} - u_{\Delta t/2}\|_\infty$ of the physical-space IMEX ARS(2,2,2) integrator at $N = 192, t_{\mathrm{end}} = 0.04\,T^*$, matching the theoretical $O(\Delta t^2)$ slope ($p \approx 1.998$). \textbf{(c)} Relative $L^\infty$ error against the exact self-similar blowup law $\omega_{\mathrm{ss}}(x,t)$, descending to the $N = 192$ spatial floor ($2.89 \times 10^{-7}$ at $a = 0.30$, $1.41 \times 10^{-7}$ at $a = 0.25$); dotted lines mark the $N = 128$ floors.}
+  \label{fig:hypo_imex}
+\end{figure}
+
+% ===========================================================================
+\section{Reproducibility, Open Problems, and Conclusions}\label{sec:reproducibility}
+% ===========================================================================
+
+\paragraph{Standalone referee verification artifact.}
+To enable independent, single-command auditing of \Cref{thm:main}, the supplementary verification script \texttt{verify\_1d\_gclm\_cap.py} loads the archived core profiles and 64-digit \texttt{Arb} certificates and performs three checks:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Recomputes $C_{\mathrm{quad}}(\gamma, a)$ via \Cref{lem:Z2} in 64-digit \texttt{flint.arb} for each $(\gamma, a)$ pair and confirms relative agreement $\le 1.00 \times 10^{-13}$ with the archived bounds.
+  \item Verifies the strict inequalities $Z_0 + Z_1 < 1$, $\Delta > 0$, and $p(r_0) < 0$ in outward-padded 64-digit \texttt{Arb} for all ten certified runs (the seven targets $a \in [0.15, 0.30]$ of \Cref{thm:main} plus the $a = 0.30$ convergence and Scale~B checks), and confirms failure for all uncertified runs.
+  \item Re-executes the full zero-sampling 64-digit \texttt{Arb} operator certification live from the saved core arrays on the flagship case $a = 0.30, N = 192$ (default mode; \texttt{--all} re-executes every certified profile, and \texttt{--skip-live} runs the algebraic and $C_{\mathrm{quad}}$ checks in under two seconds).
+\end{enumerate}
+Executing \texttt{python3 verify\_1d\_gclm\_cap.py} on a single CPU core reproduces the flagship proof in $396.7\,\mathrm{s}$ with \texttt{cert=True}, core residual $4.97 \times 10^{-14}$, maximum relative difference $7.51 \times 10^{-11}$ across $(Y_0, Z_0, Z_1, Z_2)$, certified radius $r_- = 1.220013 \times 10^{-2}$, and overall status \texttt{PASS}.
+
+\paragraph{Open problems.}
+Several natural extensions follow directly from the framework established here:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Continuous-interval parameterized CAP:} Extending the seven isolated proofs in \Cref{thm:main} via validated pseudo-arclength continuation~\cite{DayLessardMischaikow2007} in $\Bg$ to certify an unbroken continuum $a \in [0.15, 0.30]$ (and pushing upward across $a = 0.32$ at $N \ge 512$, as well as closer to $a_c^{\mathrm{visc}} \approx 0.386490$ via Newton-scaled preconditioning).
+  \item \emph{Fractional $\alpha < 1$ Banach-space proofs:} In the hypodissipative regime ($\alpha < 1$), the Fourier multiplier $|\xi|^{2\alpha}$ replaces $\xi^2$ in the integrating factor $\exp(\xi^{2\alpha}/(2\alpha\gamma))$. Extending the core splitting and \texttt{acb.integral} residual bounds of \Cref{sec:banach_cap} to non-integer $\alpha \in (\alpha_{\mathrm{inv}}, 1)$ would yield unconditional CAPs for fractional viscous blowup.
+  \item \emph{Rigorous spectral stability:} Pairing the certified profiles $\psi^*$ with validated enclosure of the linearized operator spectrum $L = -DF(\psi^*)$ in $\Bg$ would convert the numerical observation $M_{\mathrm{phys}} = 0$ into a fully rigorous nonlinear asymptotic stability theorem for viscous blowup.
+\end{enumerate}
+
+\paragraph{Conclusions.}
+We have shown that the standard rational-trigonometric $\ell^1_\nu$ route to computer-assisted proofs for viscous self-similar gCLM blowup fails due to an intrinsic $k^{-3}$ tail and an off-diagonal Laplacian norm exceeding $5/3$, and that passing to Laplace--Fourier space $\Bg$ with an analytic $E_1(\xi^2)$ core splitting eliminates both obstructions completely. The resulting zero-sampling, 64-digit \texttt{Arb} proofs certify smooth, real-analytic blowup profiles unconditionally at seven advection weights across $a \in [0.15, 0.30]$ with comfortable contraction slack. Beyond the certified band, high-precision continuation resolves the viscous termination threshold $a_c^{\mathrm{visc}} = 0.386490 \pm 5.5\times 10^{-6}$ as a smooth normalized-gauge crossing into the inviscid $\gamma = 1/2$ profile accompanied by spatial-scale divergence $\ell_{\mathrm{scale}} = \hat{\nu}^{-1/2} \to \infty$, while fractional continuations and second-order physical-space IMEX integrations confirm both stability and dynamical realization of the blowup law.
+
+\section*{Data and Code Availability}
+All source code, verified core profile archives, 64-digit \texttt{Arb} certification logs, figure-generation scripts, and the standalone referee verifier \texttt{verify\_1d\_gclm\_cap.py} are openly available in the repository
+\begin{center}
+{\small\url{https://github.com/muh-mirac-ozer/viscous-gclm-banach-cap}}
+\end{center}
+for inspection during peer review and full computational reproducibility.
+
+\section*{Funding}
+This research received no external funding.
+
+\section*{Competing Interests}
+The author declares no competing financial or non-financial interests.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

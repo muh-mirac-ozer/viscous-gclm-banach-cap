@@ -1,0 +1,179 @@
+\begin{thebibliography}{10}
+
+\bibitem{ArioliKoch2010}
+Gianni Arioli and Hans Koch.
+\newblock {Computer-Assisted Methods for the Study of Stationary Solutions in
+  Dissipative Systems, Applied to the Kuramoto--Sivashinski Equation}.
+\newblock {\em Archive for Rational Mechanics and Analysis}, 197(3):1033--1051,
+  2010.
+
+\bibitem{AscherRuuthSpiteri1997}
+Uri~M. Ascher, Steven~J. Ruuth, and Raymond~J. Spiteri.
+\newblock {Implicit-explicit Runge-Kutta methods for time-dependent partial
+  differential equations}.
+\newblock {\em Applied Numerical Mathematics}, 25(2-3):151--167, 1997.
+
+\bibitem{Boyd1987ExpMap}
+John~P. Boyd.
+\newblock {Spectral methods using rational basis functions on an infinite
+  interval}.
+\newblock {\em Journal of Computational Physics}, 69(1):112--142, 1987.
+
+\bibitem{Boyd1989}
+John~Philip Boyd.
+\newblock {\em {Chebyshev \& Fourier Spectral Methods}}.
+\newblock Lecture Notes in Engineering. Springer Berlin Heidelberg, 1989.
+
+\bibitem{Canuto2006}
+Claudio Canuto, M.~Youssuff Hussaini, Alfio Quarteroni, and Thomas~A. Zang.
+\newblock {\em {Spectral Methods}}.
+\newblock Scientific Computation. Springer Berlin Heidelberg, 2006.
+
+\bibitem{CastroCordoba2010}
+A.~Castro and D.~C{\'o}rdoba.
+\newblock {Infinite energy solutions of the surface quasi-geostrophic
+  equation}.
+\newblock {\em Advances in Mathematics}, 225(4):1820--1829, 2010.
+
+\bibitem{ChenHou2021CMP}
+Jiajie Chen and Thomas~Y. Hou.
+\newblock {Finite Time Blowup of 2D Boussinesq and 3D Euler Equations with
+  $C^{1,\alpha}$ Velocity and Boundary}.
+\newblock {\em Communications in Mathematical Physics}, 383(3):1559--1667,
+  2021.
+
+\bibitem{ChenHou2022PartI}
+Jiajie Chen and Thomas~Y. Hou.
+\newblock {Stable nearly self-similar blowup of the 2D Boussinesq and 3D Euler
+  equations with smooth data I: Analysis}.
+\newblock {\em arXiv preprint arXiv:2210.07191}, 2022.
+
+\bibitem{ChenHou2023PartII}
+Jiajie Chen and Thomas~Y. Hou.
+\newblock {Stable nearly self-similar blowup of the 2D Boussinesq and 3D Euler
+  equations with smooth data II: Rigorous Numerics}.
+\newblock {\em arXiv preprint arXiv:2305.05660}, 2023.
+
+\bibitem{ChenHouHuang2021}
+Jiajie Chen, Thomas~Y. Hou, and De~Huang.
+\newblock {On the Finite Time Blowup of the De Gregorio Model for the 3D Euler
+  Equations}.
+\newblock {\em Communications on Pure and Applied Mathematics},
+  74(6):1282--1350, 2021.
+
+\bibitem{ConstantinLaxMajda1985}
+P.~Constantin, P.~D. Lax, and A.~Majda.
+\newblock {A simple one-dimensional model for the three-dimensional vorticity
+  equation}.
+\newblock {\em Communications on Pure and Applied Mathematics}, 38(6):715--724,
+  1985.
+
+\bibitem{DayLessardMischaikow2007}
+Sarah Day, Jean-Philippe Lessard, and Konstantin Mischaikow.
+\newblock {Validated Continuation for Equilibria of PDEs}.
+\newblock {\em SIAM Journal on Numerical Analysis}, 45(4):1398--1424, 2007.
+
+\bibitem{DeGregorio1990}
+Salvatore De~Gregorio.
+\newblock {On a one-dimensional model for the three-dimensional vorticity
+  equation}.
+\newblock {\em Journal of Statistical Physics}, 59(5-6):1251--1263, 1990.
+
+\bibitem{DoedelKellerKernevez1991}
+Eusebius Doedel, Herbert~B. Keller, and Jean~Pierre Kernevez.
+\newblock {Numerical analysis and control of bifurcation problems (I):
+  Bifurcation in finite dimensions}.
+\newblock {\em International Journal of Bifurcation and Chaos},
+  01(03):493--520, 1991.
+
+\bibitem{Elgindi2021}
+Tarek~M. Elgindi.
+\newblock {Finite-time singularity formation for $C^{1,\alpha}$ solutions to
+  the incompressible Euler equations on $\mathbb{R}^3$}.
+\newblock {\em Annals of Mathematics}, 194(3):647--727, 2021.
+
+\bibitem{Fornberg1996}
+Bengt Fornberg.
+\newblock {\em {A Practical Guide to Pseudospectral Methods}}.
+\newblock Cambridge University Press, 1996.
+
+\bibitem{GomezSerrano2019}
+Javier G{\'o}mez-Serrano.
+\newblock {Computer-assisted proofs in PDE: a survey}.
+\newblock {\em SeMA Journal}, 76(3):459--484, 2019.
+
+\bibitem{HuangQinWangWei2024}
+De~Huang, Xiang Qin, Xiuyuan Wang, and Dongyi Wei.
+\newblock {Self-Similar Finite-Time Blowups with Smooth Profiles of the
+  Generalized Constantin--Lax--Majda Model}.
+\newblock {\em Archive for Rational Mechanics and Analysis}, 248(2):22, 2024.
+
+\bibitem{Johansson2017}
+Fredrik Johansson.
+\newblock {Arb: Efficient Arbitrary-Precision Midpoint-Radius Interval
+  Arithmetic}.
+\newblock {\em IEEE Transactions on Computers}, 66(8):1281--1292, 2017.
+
+\bibitem{Kwasnicki2017}
+Mateusz Kwa{\'s}nicki.
+\newblock {Ten Equivalent Definitions of the Fractional Laplace Operator}.
+\newblock {\em Fractional Calculus and Applied Analysis}, 20(1):7--51, 2017.
+
+\bibitem{Leray1934}
+Jean Leray.
+\newblock {Sur le mouvement d'un liquide visqueux emplissant l'espace}.
+\newblock {\em Acta Mathematica}, 63(0):193--248, 1934.
+
+\bibitem{vandenBergLessard2015}
+Jean-Philippe Lessard and Jan~Bouwe van~den Berg.
+\newblock {Rigorous Numerics in Dynamics}.
+\newblock {\em Notices of the American Mathematical Society}, 62(09):1057,
+  2015.
+
+\bibitem{LuoHou2014}
+Guo Luo and Thomas~Y. Hou.
+\newblock {Potentially singular solutions of the 3D axisymmetric Euler
+  equations}.
+\newblock {\em Proceedings of the National Academy of Sciences},
+  111(36):12968--12973, 2014.
+
+\bibitem{LushnikovSilantyevSiegel2021}
+Pavel~M. Lushnikov, Denis~A. Silantyev, and Michael Siegel.
+\newblock {Collapse Versus Blow-Up and Global Existence in the Generalized
+  Constantin--Lax--Majda Equation}.
+\newblock {\em Journal of Nonlinear Science}, 31(5):82, 2021.
+
+\bibitem{MartinsSturdzaAlonso2003}
+Joaquim R. R.~A. Martins, Peter Sturdza, and Juan~J. Alonso.
+\newblock {The complex-step derivative approximation}.
+\newblock {\em ACM Transactions on Mathematical Software}, 29(3):245--262,
+  2003.
+
+\bibitem{NakaoPlumWatanabe2019}
+Mitsuhiro~T. Nakao, Michael Plum, and Yoshitaka Watanabe.
+\newblock {\em {Numerical Verification Methods and Computer-Assisted Proofs for
+  Partial Differential Equations}}.
+\newblock Springer Series in Computational Mathematics. Springer Singapore,
+  2019.
+
+\bibitem{OkamotoSakajoWunsch2008}
+Hisashi Okamoto, Takashi Sakajo, and Marcus Wunsch.
+\newblock {On a generalization of the Constantin--Lax--Majda equation}.
+\newblock {\em Nonlinearity}, 21(10):2447--2461, 2008.
+
+\bibitem{SquireTrapp1998}
+William Squire and George Trapp.
+\newblock {Using Complex Variables to Estimate Derivatives of Real Functions}.
+\newblock {\em SIAM Review}, 40(1):110--112, 1998.
+
+\bibitem{Trefethen2000}
+Lloyd~N. Trefethen.
+\newblock {\em {Spectral Methods in MATLAB}}.
+\newblock Society for Industrial and Applied Mathematics, 2000.
+
+\bibitem{TrefethenEmbree2005}
+Lloyd~N. Trefethen and Mark Embree.
+\newblock {\em {Spectra and Pseudospectra}}.
+\newblock Princeton University Press, 2005.
+
+\end{thebibliography}

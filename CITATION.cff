@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the accompanying manuscript."
+title: "Unconditional Banach-Space Computer-Assisted Proofs, Spectral Obstructions, and Branch Termination for Self-Similar Viscous gCLM Singularities"
+authors:
+  - family-names: "Özer"
+    given-names: "Muhammed Miraç"
+    affiliation: "Department of Aircraft Maintenance and Repair, Faculty of Applied Sciences, İstanbul Aydın University, Istanbul 34295, Turkey"
+    email: "mmiracozer@aydin.edu.tr"
+repository-code: "https://github.com/muh-mirac-ozer/viscous-gclm-banach-cap"
+license: "MIT"
+version: "1.0.0"
+date-released: "2026-12-26"

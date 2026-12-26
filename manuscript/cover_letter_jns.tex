@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+
+\begin{document}
+
+\noindent\textbf{Muhammed Mira\c{c} \"Ozer}\\
+Department of Aircraft Maintenance and Repair, Faculty of Applied Sciences\\
+\.{I}stanbul Ayd{\i}n University, Istanbul 34295, Turkey\\
+E-mail: \href{mailto:mmiracozer@aydin.edu.tr}{mmiracozer@aydin.edu.tr}
+
+\medskip
+\noindent\today
+
+\medskip
+\noindent Editors-in-Chief\\
+\textit{Journal of Nonlinear Science}\\
+Springer Nature
+
+\medskip
+\noindent\textbf{Subject:} Submission of Original Manuscript\\[2pt]
+\textit{``Unconditional Banach-Space Computer-Assisted Proofs, Spectral Obstructions, and Branch Termination for Self-Similar Viscous gCLM Singularities''}
+
+\medskip
+Dear Editors,
+
+I am pleased to submit the original single-authored manuscript entitled \textit{``Unconditional Banach-Space Computer-Assisted Proofs, Spectral Obstructions, and Branch Termination for Self-Similar Viscous gCLM Singularities''} for consideration for publication in the \textit{Journal of Nonlinear Science}. I am submitting under the standard subscription publication model.
+
+The one-dimensional generalized Constantin--Lax--Majda (gCLM) equation serves as a canonical nonlocal model for the competition between vortex stretching, nonlinear advection, and diffusive regularization. In particular, its inviscid singularity structure has attracted sustained attention in this journal and related venues, notably including the study by Lushnikov, Silantyev, and Siegel (\textit{J.\ Nonlinear Sci.}~31, 82, 2021). The present manuscript provides a unified, rigorous computer-assisted and dynamical analysis of the \emph{viscous} ($\alpha = 1, \nu = 1$) and \emph{fractional} ($\alpha \ne 1$) self-similar blowup families:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Quantified $\ell^1_\nu$ obstruction:} We demonstrate why direct sequence-space proofs in rational-trigonometric coordinates $X = L\tan(\theta/2)$ fail due to an algebraic tail ($k^3|b_k| \to 1.161446$, excluding $\ell^1_\nu$ for all $\nu > 1$) and an $O(1)$ off-diagonal Laplacian defect ($\|I - D^{-1}(-\partial_{xx})\|_{\ell^1} = 1.678864 \ge 5/3 > 1$).
+
+  \item \textbf{Unconditional 64-digit \texttt{Arb} Banach-space proofs:} Reformulating the steady equation in Laplace--Fourier space $B_\gamma = L^1((0,\infty), \mathrm{e}^{\gamma\xi}\,\mathrm{d}\xi)$ with an explicit logarithmic core decomposition $\bar{c}\,\phi_0 + \psi_{\mathrm{reg}}$ capturing the exact $E_1(\xi^2)$ origin singularity, we prove unconditionally (with zero sampling) existence and local uniqueness of smooth, real-analytic, odd self-similar blowup profiles at seven advection weights $a \in \{0.15, 0.18, 0.20, 0.22, 0.25, 0.28, 0.30\}$. We also report the resolution and domain-scale convergence ladder up to $N = 384$ at $a = 0.30$ and document the conditioning and tail trade-offs leaving $a \ge 0.32$ uncertified at $N \le 384$.
+
+  \item \textbf{Exact branch termination mechanism and dynamical validation:} Using multi-grid pseudo-arclength continuation up to $(N, L) = (384, 16)$, we pinpoint the viscous termination threshold at $a_c^{\mathrm{visc}} = 0.386490 \pm 5.5 \times 10^{-6}$ and establish that termination occurs via a smooth normalized-gauge crossing $\hat{\nu}(a) \to 0^+$ at the inviscid $\gamma(a_c^{\mathrm{visc}}) = 1/2$ self-similar profile, accompanied by spatial-scale divergence $\ell_{\mathrm{scale}} = \hat{\nu}^{-1/2} \to \infty$ rather than a saddle-node fold or amplitude collapse. We further verify the inviscid benchmark to $6.77 \times 10^{-15}$, continue linearly stable fractional branches ($M_{\mathrm{phys}} = 0$) up to $\alpha = 2.8678$ at $a = 0.30$, and confirm the physical blowup law independently via a second-order IMEX ARS(2,2,2) integrator ($1.41 \times 10^{-7}$ relative error at $a = 0.25$, $2.89 \times 10^{-7}$ at $a = 0.30$).
+
+  \item \textbf{Standalone referee verification artifact:} All Radii-Polynomial bounds and global constants are accompanied by a self-contained script (\texttt{verify\_1d\_gclm\_cap.py}) in the public repository\\[2pt]
+  {\footnotesize\url{https://github.com/muh-mirac-ozer/viscous-gclm-banach-cap}}\\[2pt]
+  enabling referees to audit every certified inequality and re-execute the flagship 64-digit \texttt{Arb} proof directly from the archived core profiles.
+\end{enumerate}
+
+This manuscript is original, has not been published previously, and is not currently under consideration by any other journal. I confirm that I am the sole author, received no external funding for this study, and have no competing financial or non-financial interests to declare.
+
+Thank you very much for your time and consideration. I look forward to your editorial decision and the reviewers' feedback.
+
+\medskip
+Sincerely,
+
+\medskip
+\textbf{Muhammed Mira\c{c} \"Ozer}\\
+Department of Aircraft Maintenance and Repair, Faculty of Applied Sciences\\
+\.{I}stanbul Ayd{\i}n University, Istanbul 34295, Turkey\\
+\href{mailto:mmiracozer@aydin.edu.tr}{mmiracozer@aydin.edu.tr}
+
+\end{document}
